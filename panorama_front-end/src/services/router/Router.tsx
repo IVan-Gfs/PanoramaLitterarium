@@ -39,7 +39,7 @@ import MinhasObrasPortal from "../../views/Portal/Obras";
 import AvaliacoesPortal from "../../views/Portal/Avaliacoes";
 import ConfiguracoesPortal from "../../views/Portal/Configuracoes";
 import PerfilPortal from "../../views/Portal/Perfil";
-
+import InscricaoConcurso from "../../views/Concursos/inscricao";
 
 export const routes: RouteObject[] = [
     {
@@ -58,6 +58,10 @@ export const routes: RouteObject[] = [
             {
                 path: "concursos/detalhes",
                 element: <DetalhesConcurso/>
+            },
+            {
+                path: "concursos/inscricao",
+                element: <InscricaoConcurso/>
             },
             {
                 path: "/categorias",

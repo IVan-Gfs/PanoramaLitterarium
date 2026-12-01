@@ -61,6 +61,7 @@ model Categoria {
   updatedAt         DateTime            @updatedAt
   imgCapaCategoria  String?
   categoriaConcurso CategoriaConcurso[]
+  submissao         Submissao[]
 }
 
 model CategoriaConcurso {
@@ -155,6 +156,7 @@ model Inscricao {
   concurso        Concurso                 @relation(fields: [concursoId], references: [id], map: "Inscricao_concursoId_fkey")
   participante    Participante             @relation(fields: [participanteId], references: [id], map: "Inscricao_participanteId_fkey")
   submissao       Submissao[]
+  telefoneContato String?
 
   @@unique([concursoId, participanteId], map: "Inscricao_concursoId_participanteId_key")
   @@index([participanteId], map: "Inscricao_participanteId_fkey")
@@ -191,7 +193,7 @@ model Obra {
   id             BigInt         @id @default(autoincrement())
   titulo         String?
   tema           String?
-  texto          String?
+  texto          String?        @db.Text
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   participanteId BigInt?
@@ -256,16 +258,20 @@ model Submissao {
   id               BigInt             @id @default(autoincrement())
   obraId           BigInt
   inscricaoId      BigInt
+  categoriaId      BigInt
   status           SubmissaoStatus    @default(PENDENTE)
-  notaFinal        Decimal            @db.Decimal(5, 2)
+  notaFinal        Decimal?           @db.Decimal(5, 2)
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   analiseAvaliacao AnaliseAvaliacao[]
+  categoria        Categoria          @relation(fields: [categoriaId], references: [id], map: "Submissao_categoriaId_fkey")
   inscricao        Inscricao          @relation(fields: [inscricaoId], references: [id], map: "Submissao_inscricaoId_fkey")
   obra             Obra               @relation(fields: [obraId], references: [id], map: "Submissao_obraId_fkey")
 
   @@unique([obraId, inscricaoId], map: "Submissao_obraId_inscricaoId_key")
+  @@unique([inscricaoId, categoriaId], map: "Submissao_inscricaoId_categoriaId_key")
   @@index([inscricaoId], map: "Submissao_inscricaoId_fkey")
+  @@index([categoriaId], map: "Submissao_categoriaId_fkey")
 }
 
 model Usuario {

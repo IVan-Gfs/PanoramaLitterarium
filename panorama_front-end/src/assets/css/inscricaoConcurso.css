@@ -1,0 +1,333 @@
+.inscricaoPagina {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Voltar */
+.inscricaoVoltar {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #1e293b;
+    font-size: 12px;
+}
+
+.inscricaoVoltar:hover span {
+    text-decoration: underline;
+}
+
+.inscricaoIconeVoltar {
+    width: 36px;
+    height: 36px;
+}
+
+/* Cards */
+.inscricaoCard {
+    background-color: #e6eef7;
+    border: 1px solid #c7d7f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+}
+
+.inscricaoCabecalho {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.inscricaoTitulo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.inscricaoOrganizador {
+    font-size: 14px;
+    color: #334155;
+    padding-left: 14px;
+    border-left: 2px solid #1d7fd8;
+}
+
+.inscricaoOrganizador strong {
+    color: #1d7fd8;
+    font-weight: 600;
+}
+
+.inscricaoSubtitulo {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #1e5e8f;
+}
+
+.inscricaoTextoAviso {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #334155;
+}
+
+/* Dados do participante */
+.inscricaoDados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 24px;
+    margin-top: 20px;
+}
+
+.inscricaoCampo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.inscricaoCampoPseudonimo {
+    flex: 1 1 300px;
+}
+
+.inscricaoCampoTelefone {
+    flex: 0 1 260px;
+}
+
+.inscricaoLabel {
+    font-size: 13px;
+    color: #334155;
+}
+
+.inscricaoObrigatorio {
+    color: #dc2626;
+    margin-right: 2px;
+}
+
+.inscricaoInput {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #7fb2d9;
+    border-radius: 8px;
+    background-color: #eef4fb;
+    font-size: 15px;
+    color: #1e293b;
+}
+
+.inscricaoInput:read-only,
+.inscricaoInput:disabled {
+    background-color: #dde7f2;
+    color: #475569;
+}
+
+.inscricaoInput:focus-visible {
+    outline: 2px solid #1d7fd8;
+    outline-offset: 1px;
+}
+
+/* Aviso de concurso pago (provisório) */
+.inscricaoAvisoPagamento {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #f5d27a;
+    border-radius: 8px;
+    background-color: #fff7e0;
+    color: #6b4e00;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Seleção de categoria */
+.inscricaoSecaoTitulo {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.inscricaoSecaoMais {
+    margin-top: 28px;
+    font-size: 16px;
+}
+
+.inscricaoChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 16px;
+}
+
+.inscricaoChip {
+    padding: 4px 18px;
+    border: 1px solid #2b7fbf;
+    border-radius: 999px;
+    background: transparent;
+    color: #1e5e8f;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.inscricaoChip:hover:not(:disabled) {
+    background-color: #d6e6f7;
+}
+
+.inscricaoChipSelecionado {
+    background-color: #1d7fd8;
+    border-color: #1d7fd8;
+    color: #fff;
+}
+
+.inscricaoChipSelecionado:hover:not(:disabled) {
+    background-color: #1d7fd8;
+}
+
+.inscricaoChipUsado {
+    background-color: #a9cff0;
+    border-color: #a9cff0;
+    color: #1e4f7a;
+    cursor: not-allowed;
+}
+
+.inscricaoChip:focus-visible,
+.inscricaoBtnSubmeter:focus-visible {
+    outline: 3px solid #0f172a;
+    outline-offset: 2px;
+}
+
+/* Texto da obra: tudo em Times New Roman, tamanho 14 */
+.inscricaoFonteInfo {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.campoObra {
+    width: 100%;
+    min-height: 360px;
+    resize: vertical;
+    padding: 16px;
+    border: 1px solid #7fb2d9;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #0f2a43;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.campoObra:focus-visible {
+    outline: 2px solid #1d7fd8;
+    outline-offset: 1px;
+}
+
+/* Obras adicionais */
+.inscricaoObraExtra {
+    margin-top: 24px;
+}
+
+.inscricaoObraExtraTopo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.inscricaoObraExtraTitulo {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.inscricaoRemover {
+    background: none;
+    border: none;
+    color: #b91c1c;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.inscricaoRemover:hover {
+    text-decoration: underline;
+}
+
+/* Erros */
+.inscricaoErro {
+    font-size: 13px;
+    color: #b91c1c;
+}
+
+.inscricaoErroBox {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+/* Rodapé */
+.inscricaoRodape {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.inscricaoAtencao {
+    font-size: 12px;
+    color: #475569;
+}
+
+.inscricaoBtnSubmeter {
+    padding: 12px 40px;
+    border: none;
+    border-radius: 6px;
+    background-color: #0f172a;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.inscricaoBtnSubmeter:hover:not(:disabled) {
+    background-color: #1e293b;
+}
+
+.inscricaoBtnSubmeter:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .inscricaoPagina {
+        padding: 20px 14px 40px;
+    }
+
+    .inscricaoCard {
+        padding: 18px 16px;
+    }
+
+    .inscricaoCampoTelefone {
+        flex: 1 1 100%;
+    }
+
+    .campoObra {
+        min-height: 280px;
+    }
+
+    .inscricaoRodape {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .inscricaoBtnSubmeter {
+        width: 100%;
+    }
+}

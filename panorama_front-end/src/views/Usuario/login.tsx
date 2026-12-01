@@ -1,9 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../../assets/css/usuario/login.css";    
 import { useState } from "react";
 import { loginUsuario } from "../../services/entities/usuario/api/usuario.api";
 import { useAuth } from "../../contexts/AuthContext";
-
 
 export default function Login ( ){
 
@@ -19,6 +18,9 @@ export default function Login ( ){
 
     const navigate = useNavigate();
     const {login} = useAuth();
+
+    const location = useLocation();
+    const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
 
     function validatedForm() {
         if(email.trim() === "" || senha.trim() === "") {
@@ -49,7 +51,7 @@ export default function Login ( ){
             const response = await loginUsuario({ email, senha });
             localStorage.setItem("token", response.data.accessToken);
             login(response.data.user);
-            navigate("/portal/visao-geral");
+            navigate(from ? `${from.pathname}${from.search ?? ""}` : "/portal/visao-geral");
         } catch (error: any) {
             console.error("Erro ao fazer login:", error);
             const msg =

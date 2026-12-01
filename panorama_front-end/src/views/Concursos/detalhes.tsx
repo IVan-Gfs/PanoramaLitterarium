@@ -111,18 +111,18 @@ export default function DetalhesConcurso() {
                                 <span className="boxValorGrande">{formatarData(dados?.prazoInscricao)}</span>
                             </div>
 
-                            {inscricaoAberta  ? (
-
-                                <button className="btnInscreva">
-                                    <a
-                                        href={dados.linkInscricao}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
+                            {inscricaoAberta ? (
+                                dados?.linkInscricao ? (
+                                    <button className="btnInscreva">
+                                        <a href={dados.linkInscricao} target="_blank" rel="noreferrer">
+                                            Inscreva-se
+                                        </a>
+                                    </button>
+                                ) : (
+                                    <button className="btnInscreva" onClick={() => navigate(`/concursos/inscricao?id=${id}`)}>
                                         Inscreva-se
-                                    </a>
-                                </button>
-                                
+                                    </button>
+                                )
                             ) : (
                                 <button className="btnInscreva enderrado" disabled>
                                     Inscrições encerradas
