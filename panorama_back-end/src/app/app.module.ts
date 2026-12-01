@@ -8,6 +8,7 @@ import { StorageModule } from 'src/commons/storage/storage.module';
 
 import { ConcursoModule } from 'src/concursos/concursos.module';
 import { CriterioModule } from 'src/criterios/criterio.module';
+import { InscricaoModule } from 'src/inscricao/inscricao.module';
 import { EmailModule } from 'src/mail/email.modules';
 import { PerfilModule } from 'src/perfil/perfil.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
@@ -34,6 +35,7 @@ import { UsuarioModule } from 'src/usuario/usuario.module';
     CategoriaModule,
     CriterioModule,
     StorageModule,
+    InscricaoModule,
   ],
 })
 export class AppModule {}
