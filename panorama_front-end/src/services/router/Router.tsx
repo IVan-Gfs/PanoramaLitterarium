@@ -1,7 +1,7 @@
 import type { RouteObject } from "react-router-dom";
-import { Navigate } from "react-router-dom"; // Importado para fallback ou redirecionamentos extras se necessário
+import { Navigate } from "react-router-dom";
 import LayoutMain from "../../components/layouts/LayoutMain";
-import { ProtectedRoute } from "../../components/ProtectedRoute"; // 👈 CERTIFIQUE-SE DE IMPORTAR AQUI
+import { ProtectedRoute } from "../../components/ProtectedRoute";
 
 // USUÁRIO
 import Login from "../../views/Usuario/login";
@@ -46,142 +46,53 @@ export const routes: RouteObject[] = [
         path: "/",
         element: <LayoutMain/>,
         children: [
-            {
-                path: "/",
-                index: true,
-                element: <HomePage/>
-            },
-            {
-                path: "/concursos",
-                element: <ConsultarConcursos/>
-            },
-            {
-                path: "concursos/detalhes",
-                element: <DetalhesConcurso/>
-            },
-            {
-                path: "/categorias",
-                element: <Categorias/>
-            },
-            {
-                path: "/para-organizadores",
-                element: <Organizadores/>
-            },
-            {
-                path: "/parceiros",
-                element: <Parceiros/>
-            },
-            {
-                path: "/contato",
-                element: <Contato/>
-            },
-            {
-                path: "/sobre",
-                element: <Sobre/>
-            }
+            { path: "/", index: true, element: <HomePage/> },
+            { path: "/concursos", element: <ConsultarConcursos/> },
+            { path: "concursos/detalhes", element: <DetalhesConcurso/> },
+            { path: "/categorias", element: <Categorias/> },
+            { path: "/para-organizadores", element: <Organizadores/> },
+            { path: "/parceiros", element: <Parceiros/> },
+            { path: "/contato", element: <Contato/> },
+            { path: "/sobre", element: <Sobre/> }
         ]
     },
     {
         path: "/user",
         element: <LayoutAuth/>,
         children: [
-            {
-                path: "/user/login",
-                element: <Login/>
-            },
-            {
-                path: "/user/cadastrar",
-                element: <SelecionarConta/>
-            },
-            {
-                path: "/user/cadastrar/:tipoConta",
-                element: <CadastrarUsuario/>
-            }
+            { path: "/user/login", element: <Login/> },
+            { path: "/user/cadastrar", element: <SelecionarConta/> },
+            { path: "/user/cadastrar/:tipoConta", element: <CadastrarUsuario/> }
         ]
     },
     {
-        element: <ProtectedRoute />, 
+        element: <ProtectedRoute />,
         children: [
             {
                 path: "/portal",
                 element: <LayoutPortal/>,
                 children: [
-                    {
-                        index: true,
-                        element: <Navigate to="visao-geral" replace />,
-                    },
-                    {
-                        path: "visao-geral", 
-                        element: <VisaoGeral />
-                    },
-                    {
-                        path: "concursos/publicar",
-                        element: <PublicarConcurso />
-                    },
-                    {
-                        path: "concursos/listagem",
-                        element: <ListagemConcursoPortal />
-                    },
-                    {
-                        path: "biblioteca/criterios",
-                        element: <CriteriosBiblioteca />
-                    },
-                    {
-                        path: "biblioteca/modelos",
-                        element: <ModelosInscricao />
-                    },
-                    {
-                        path: "talentos/autores",
-                        element: <BancoAutores />
-                    },
-                    {
-                        path: "talentos/destaques",
-                        element: <DestaquesTalentos />
-                    },
-                    {
-                        path: "talentos/convites",
-                        element: <ConvitesTalentos />
-                    },
-                    {
-                        path: "talentos/historico",
-                        element: <HistoricoTalentos />
-                    },
-                    {
-                        path: "resultados",
-                        element: <ResultadosPortal />
-                    },
-                    {
-                        path: "financeiro",
-                        element: <FinanceiroPortal />
-                    },
-                    {
-                        path: "comunicacao",
-                        element: <ComunicacaoPortal />
-                    },
-                    {
-                        path: "inscricoes",
-                        element: <MinhasInscricoesPortal />
-                    },
-                    {
-                        path: "explorar",
-                        element: <ConsultarConcursos />
-                    },
-                    {
-                        path: "obras",
-                        element: <MinhasObrasPortal />
-                    },
-                    {
-                        path: "avaliacoes",
-                        element: <AvaliacoesPortal />
-                    },
-                    {
-                        path: "configuracoes",
-                        element: <ConfiguracoesPortal />
-                    },
-                    {
-                        path: "perfil",
-                        element: <PerfilPortal />
-                    }
+                    { index: true, element: <Navigate to="visao-geral" replace /> },
+                    { path: "visao-geral", element: <VisaoGeral /> },
+                    { path: "concursos/publicar", element: <PublicarConcurso /> },
+                    { path: "concursos/editar/:id", element: <PublicarConcurso /> },
+                    { path: "concursos/editar", element: <Navigate to="/portal/concursos/listagem" replace /> },
+                    { path: "concursos/listagem", element: <ListagemConcursoPortal /> },
+                    { path: "biblioteca/criterios", element: <CriteriosBiblioteca /> },
+                    { path: "biblioteca/modelos", element: <ModelosInscricao /> },
+                    { path: "talentos/autores", element: <BancoAutores /> },
+                    { path: "talentos/destaques", element: <DestaquesTalentos /> },
+                    { path: "talentos/convites", element: <ConvitesTalentos /> },
+                    { path: "talentos/historico", element: <HistoricoTalentos /> },
+                    { path: "resultados", element: <ResultadosPortal /> },
+                    { path: "financeiro", element: <FinanceiroPortal /> },
+                    { path: "comunicacao", element: <ComunicacaoPortal /> },
+                    { path: "inscricoes", element: <MinhasInscricoesPortal /> },
+                    { path: "explorar", element: <ConsultarConcursos /> },
+                    { path: "obras", element: <MinhasObrasPortal /> },
+                    { path: "avaliacoes", element: <AvaliacoesPortal /> },
+                    { path: "configuracoes", element: <ConfiguracoesPortal /> },
+                    { path: "perfil", element: <PerfilPortal /> }
                 ]
             }
         ]

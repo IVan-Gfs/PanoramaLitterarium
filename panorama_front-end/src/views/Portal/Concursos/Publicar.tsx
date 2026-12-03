@@ -1,4 +1,4 @@
-
+import { useEffect } from "react";
 import { useCriarConcurso } from '../../../services/entities/concurso/hook/useConcursoCriar';
 import {
     ArrowBigRight,
@@ -22,10 +22,27 @@ import {
     Sparkles,
     ChartColumnStacked,
     Feather,
+    Save,
 } from "lucide-react";
 import '../../../assets/css/concurso/criarConcurso.css';
+import { useParams } from 'react-router-dom';
+import { useBreadcrumb } from "../../../components/layouts/BreadcrumbContext";
+
+
 export default function CriarConcursoPortal() {
-    const c = useCriarConcurso();
+    const { id } = useParams<{ id: string }>();
+    const c = useCriarConcurso(id);
+    const { setRotulo } = useBreadcrumb();
+
+    // Mostra o título do concurso no breadcrumb (Editar > título)
+    useEffect(() => {
+        setRotulo(c.titulo);
+        return () => setRotulo(c.titulo);
+    }, [c.titulo, setRotulo]);
+
+    // Só é "edição de publicado" quando já carregou e o status não é rascunho
+    const editandoPublicado =
+        c.isEdicao && !!c.statusConcurso && c.statusConcurso !== "RASCUNHO";
 
     const categoriasSelecionadas = c.categorias.filter((categoria) =>
         c.categoriasSelecionadas.includes(categoria.id),
@@ -250,6 +267,12 @@ export default function CriarConcursoPortal() {
                                             accept=".pdf,application/pdf"
                                             onChange={c.selecionarEditalPdf}
                                         />
+                                        {c.editalExistente && !c.editalArquivo && (
+                                            <p className="card-descricao">
+                                                Já existe um edital enviado. Selecione um novo arquivo
+                                                apenas se quiser substituí-lo.
+                                            </p>
+                                        )}
                                         {c.editalArquivo && (
                                             <div className="edital-arquivo-selecionado">
                                                 <span>{c.editalArquivo.name}</span>
@@ -312,7 +335,7 @@ export default function CriarConcursoPortal() {
                                         onChange={(e) =>
                                             c.setPrazoInscricao(e.currentTarget.value)
                                         }
-                                        min={new Date().toLocaleDateString("en-CA")}
+                                        min={c.isEdicao ? undefined : new Date().toLocaleDateString("en-CA")}
                                         required
                                     />
                                 </div>
@@ -415,113 +438,113 @@ export default function CriarConcursoPortal() {
 
                         <div className="estrutura-concurso-grid">
                             <div className="criacao-card">
-                            <div className="card-titulo">
-                                <ChartColumnStacked />
-                                <h3>
-                                    Categorias aceitas<span className="obrigatorio">*</span>
-                                </h3>
-                            </div>
-                            <p className="card-descricao">
-                                Informe as categorias literárias aceitas no concurso. Você pode selecionar mais de uma categoria.
-                            </p>
+                                <div className="card-titulo">
+                                    <ChartColumnStacked />
+                                    <h3>
+                                        Categorias aceitas<span className="obrigatorio">*</span>
+                                    </h3>
+                                </div>
+                                <p className="card-descricao">
+                                    Informe as categorias literárias aceitas no concurso. Você pode selecionar mais de uma categoria.
+                                </p>
 
-                            <div className="seletor-categorias">
-                                <label htmlFor="busca-categoria">Buscar categoria</label>
-                                {c.categoriasSelecionadas.length > 0 && (
-                                    <div className="categorias-selecionadas">
-                                        {categoriasSelecionadas.map((categoria) => (
-                                            <span className="categoria-tag" key={categoria.id}>
-                                                {categoria.nome}
-                                                <button
-                                                    className='remove-categoria'
-                                                    type="button"
-                                                    aria-label={`Remover ${categoria.nome}`}
-                                                    onClick={() => c.removerCategoria(categoria.id)}
-                                                >
-                                                    <CircleX />
-                                                </button>
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                                <input
-                                    id="busca-categoria"
-                                    type="search"
-                                    value={c.buscaCategoria}
-                                    onFocus={() => c.setListaCategoriasAberta(true)}
-                                    onChange={(e) => {
-                                        c.setBuscaCategoria(e.currentTarget.value);
-                                        c.setListaCategoriasAberta(true);
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Escape") {
-                                            c.setListaCategoriasAberta(false);
+                                <div className="seletor-categorias">
+                                    <label htmlFor="busca-categoria">Buscar categoria</label>
+                                    {c.categoriasSelecionadas.length > 0 && (
+                                        <div className="categorias-selecionadas">
+                                            {categoriasSelecionadas.map((categoria) => (
+                                                <span className="categoria-tag" key={categoria.id}>
+                                                    {categoria.nome}
+                                                    <button
+                                                        className='remove-categoria'
+                                                        type="button"
+                                                        aria-label={`Remover ${categoria.nome}`}
+                                                        onClick={() => c.removerCategoria(categoria.id)}
+                                                    >
+                                                        <CircleX />
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <input
+                                        id="busca-categoria"
+                                        type="search"
+                                        value={c.buscaCategoria}
+                                        onFocus={() => c.setListaCategoriasAberta(true)}
+                                        onChange={(e) => {
+                                            c.setBuscaCategoria(e.currentTarget.value);
+                                            c.setListaCategoriasAberta(true);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Escape") {
+                                                c.setListaCategoriasAberta(false);
+                                            }
+                                        }}
+                                        placeholder="Digite para pesquisar..."
+                                        autoComplete="off"
+                                    />
+
+                                    {c.listaCategoriasAberta && (
+                                        <div className="lista-categorias-concurso">
+                                            {c.carregandoCategorias ? (
+                                                <p>Carregando categorias...</p>
+                                            ) : c.categoriasFiltradas.length > 0 ? (
+                                                c.categoriasFiltradas.map((categoria) => (
+                                                    <button
+                                                        type="button"
+                                                        key={categoria.id}
+                                                        onClick={() => c.alternarCategoria(categoria.id)}
+                                                    >
+                                                        <span>{categoria.nome}</span>
+                                                        <Plus />
+                                                    </button>
+                                                ))
+                                            ) : (
+                                                <p>Nenhuma categoria encontrada.</p>
+                                            )}
+                                        </div>
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="botao-secundario"
+                                        onClick={() =>
+                                            c.setListaCategoriasAberta((aberta) => !aberta)
                                         }
-                                    }}
-                                    placeholder="Digite para pesquisar..."
-                                    autoComplete="off"
-                                />
-
-                                {c.listaCategoriasAberta && (
-                                    <div className="lista-categorias-concurso">
-                                        {c.carregandoCategorias ? (
-                                            <p>Carregando categorias...</p>
-                                        ) : c.categoriasFiltradas.length > 0 ? (
-                                            c.categoriasFiltradas.map((categoria) => (
-                                                <button
-                                                    type="button"
-                                                    key={categoria.id}
-                                                    onClick={() => c.alternarCategoria(categoria.id)}
-                                                >
-                                                    <span>{categoria.nome}</span>
-                                                    <Plus />
-                                                </button>
-                                            ))
-                                        ) : (
-                                            <p>Nenhuma categoria encontrada.</p>
-                                        )}
-                                    </div>
-                                )}
-                                <button
-                                    type="button"
-                                    className="botao-secundario"
-                                    onClick={() =>
-                                        c.setListaCategoriasAberta((aberta) => !aberta)
-                                    }
-                                >
-                                    {c.listaCategoriasAberta
-                                        ? <ChevronDown />
-                                        : <ChevronUp />}
-                                </button>
-                            </div>
-                        </div>
-                        <div className="criacao-card">
-                            <div className="card-titulo">
-                                <Sparkles />
-                                <h3>Tema</h3>
-                            </div>
-
-                            <p className="card-descricao">
-                                Informe a temática central que deverá orientar
-                                as obras participantes.
-                            </p>
-
-                            <div className="campo">
-
-                                <textarea
-                                    id="tema-concurso"
-                                    value={c.tema}
-                                    onChange={(e) => c.setTema(e.currentTarget.value)}
-                                    placeholder="Ex.: Luta antirracista, feminismo interseccional, diversidade cultural, preservação ambiental, entre outros."
-                                    rows={5}
-                                    maxLength={1000}
-                                />
-
-                                <div className="contador">
-                                    {c.tema.length}/1000
+                                    >
+                                        {c.listaCategoriasAberta
+                                            ? <ChevronDown />
+                                            : <ChevronUp />}
+                                    </button>
                                 </div>
                             </div>
-                        </div>
+                            <div className="criacao-card">
+                                <div className="card-titulo">
+                                    <Sparkles />
+                                    <h3>Tema</h3>
+                                </div>
+
+                                <p className="card-descricao">
+                                    Informe a temática central que deverá orientar
+                                    as obras participantes.
+                                </p>
+
+                                <div className="campo">
+
+                                    <textarea
+                                        id="tema-concurso"
+                                        value={c.tema}
+                                        onChange={(e) => c.setTema(e.currentTarget.value)}
+                                        placeholder="Ex.: Luta antirracista, feminismo interseccional, diversidade cultural, preservação ambiental, entre outros."
+                                        rows={5}
+                                        maxLength={1000}
+                                    />
+
+                                    <div className="contador">
+                                        {c.tema.length}/1000
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </>
                 )}
@@ -602,19 +625,21 @@ export default function CriarConcursoPortal() {
                             className="botao-cancelar"
                             onClick={() => c.setModalCancelarAberto(true)}
                             disabled={c.enviando}
-                            >
+                        >
                             Cancelar
                         </button>
-                        <button
-                            type="button"
-                            className="botao-salvar-rascunho"
-                            onClick={() => c.confirmarCriacao("RASCUNHO")}
-                            disabled={c.enviando}
+
+                        {!editandoPublicado && (
+                            <button
+                                type="button"
+                                className="botao-salvar-rascunho"
+                                onClick={() => c.confirmarCriacao("RASCUNHO")}
+                                disabled={c.enviando}
                             >
-                            Salvar rascunho <Feather/>
-                        </button>
+                                Salvar rascunho <Feather />
+                            </button>
+                        )}
                     </div>
-                    
 
                     <div className="footer-direita">
                         {c.etapaAtual > 0 && (
@@ -638,11 +663,21 @@ export default function CriarConcursoPortal() {
                                 Próximo
                                 <ArrowBigRight />
                             </button>
+                        ) : editandoPublicado ? (
+                            <button
+                                type="button"
+                                className="botao-principal"
+                                onClick={c.salvarEdicao}
+                                disabled={c.enviando}
+                            >
+                                {c.enviando ? "Salvando..." : "Salvar"}
+                                <Save />
+                            </button>
                         ) : (
                             <button
                                 type="button"
                                 className="botao-principal"
-                                onClick={()=> c.confirmarCriacao("PUBLICADO")}
+                                onClick={() => c.confirmarCriacao("PUBLICADO")}
                                 disabled={c.enviando}
                             >
                                 {c.enviando ? "Publicando..." : "Publicar"}
@@ -661,7 +696,9 @@ export default function CriarConcursoPortal() {
                         aria-modal="true"
                         aria-labelledby="titulo-modal-cancelar"
                     >
-                        <h2 id="titulo-modal-cancelar">Cancelar publicação?</h2>
+                        <h2 id="titulo-modal-cancelar">
+                            {c.isEdicao ? "Descartar alterações?" : "Cancelar publicação?"}
+                        </h2>
                         <p>
                             Se você sair agora, as informações preenchidas serão perdidas.
                             Deseja realmente cancelar?

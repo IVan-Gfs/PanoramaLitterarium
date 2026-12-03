@@ -107,6 +107,7 @@ model Concurso {
   linkInscricao     String?
   custoSelecionados Decimal?        @db.Decimal(10, 2)
   status            StatusConcurso? @default(RASCUNHO)
+  motivoCancelamento  String?       @db.Text
   banca             Banca[]
   grupoCriterio     GrupoCriterio?  @relation(fields: [grupoCriterioId], references: [id], map: "Concurso_grupoCriterioId_fkey")
   organizacao       Organizacao     @relation(fields: [organizacaoId], references: [id], map: "Concurso_organizacaoId_fkey")

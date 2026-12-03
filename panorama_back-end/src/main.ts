@@ -16,7 +16,7 @@ async function bootstrap() {
   app.enableCors({
   origin: [
     'http://localhost:5173',        
-    'http://192.168.2.109:5173',
+    'http://192.168.2.108:5173',
     'http://10.38.253.233:5173',     
   ],
   methods: 'GET, HEAD, PUT, POST, DELETE, PATCH',
