@@ -39,21 +39,50 @@ import MinhasObrasPortal from "../../views/Portal/Obras";
 import AvaliacoesPortal from "../../views/Portal/Avaliacoes";
 import ConfiguracoesPortal from "../../views/Portal/Configuracoes";
 import PerfilPortal from "../../views/Portal/Perfil";
-
+import InscricaoConcurso from "../../views/Concursos/inscricao";
 
 export const routes: RouteObject[] = [
     {
         path: "/",
         element: <LayoutMain/>,
         children: [
-            { path: "/", index: true, element: <HomePage/> },
-            { path: "/concursos", element: <ConsultarConcursos/> },
-            { path: "concursos/detalhes", element: <DetalhesConcurso/> },
-            { path: "/categorias", element: <Categorias/> },
-            { path: "/para-organizadores", element: <Organizadores/> },
-            { path: "/parceiros", element: <Parceiros/> },
-            { path: "/contato", element: <Contato/> },
-            { path: "/sobre", element: <Sobre/> }
+            {
+                path: "/",
+                index: true,
+                element: <HomePage/>
+            },
+            {
+                path: "/concursos",
+                element: <ConsultarConcursos/>
+            },
+            {
+                path: "concursos/detalhes",
+                element: <DetalhesConcurso/>
+            },
+            {
+                path: "concursos/inscricao",
+                element: <InscricaoConcurso/>
+            },
+            {
+                path: "/categorias",
+                element: <Categorias/>
+            },
+            {
+                path: "/para-organizadores",
+                element: <Organizadores/>
+            },
+            {
+                path: "/parceiros",
+                element: <Parceiros/>
+            },
+            {
+                path: "/contato",
+                element: <Contato/>
+            },
+            {
+                path: "/sobre",
+                element: <Sobre/>
+            }
         ]
     },
     {
