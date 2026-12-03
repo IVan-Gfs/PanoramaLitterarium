@@ -31,15 +31,16 @@ import BancoAutores from "../../views/Portal/Talentos/Autores";
 import DestaquesTalentos from "../../views/Portal/Talentos/Destaques";
 import ConvitesTalentos from "../../views/Portal/Talentos/Convites";
 import HistoricoTalentos from "../../views/Portal/Talentos/Historico";
-import ResultadosPortal from "../../views/Portal/Resultados";
+import ResultadosPortal from "../../views/Portal/Partipante/Resultados";
 import FinanceiroPortal from "../../views/Portal/Financeiro";
 import ComunicacaoPortal from "../../views/Portal/Comunicacao";
-import MinhasInscricoesPortal from "../../views/Portal/Inscricoes";
-import MinhasObrasPortal from "../../views/Portal/Obras";
+import MinhasInscricoesPortal from "../../views/Portal/Partipante/Inscricoes";
+import MinhasObrasPortal from "../../views/Portal/Partipante/Obras";
 import AvaliacoesPortal from "../../views/Portal/Avaliacoes";
 import ConfiguracoesPortal from "../../views/Portal/Configuracoes";
 import PerfilPortal from "../../views/Portal/Perfil";
 import InscricaoConcurso from "../../views/Concursos/inscricao";
+import { DetalhesParticipante } from "../../views/Portal/Concursos/DetalhesParticipante";
 
 export const routes: RouteObject[] = [
     {
@@ -60,7 +61,7 @@ export const routes: RouteObject[] = [
                 element: <DetalhesConcurso/>
             },
             {
-                path: "concursos/inscricao",
+                path: "concursos/detalhes/inscricao",
                 element: <InscricaoConcurso/>
             },
             {
@@ -121,7 +122,9 @@ export const routes: RouteObject[] = [
                     { path: "obras", element: <MinhasObrasPortal /> },
                     { path: "avaliacoes", element: <AvaliacoesPortal /> },
                     { path: "configuracoes", element: <ConfiguracoesPortal /> },
-                    { path: "perfil", element: <PerfilPortal /> }
+                    { path: "perfil", element: <PerfilPortal /> },
+                    { path: "explorar/detalhes", element: <DetalhesConcurso /> },
+                    { path: "explorar/detalhes/inscricao", element: <InscricaoConcurso/> },
                 ]
             }
         ]

@@ -119,7 +119,7 @@ export default function DetalhesConcurso() {
                                         </a>
                                     </button>
                                 ) : (
-                                    <button className="btnInscreva" onClick={() => navigate(`/concursos/inscricao?id=${id}`)}>
+                                    <button className="btnInscreva" onClick={() => navigate(`./inscricao?id=${id}`)}>
                                         Inscreva-se
                                     </button>
                                 )
