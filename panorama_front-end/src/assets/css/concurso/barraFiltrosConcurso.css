@@ -1,0 +1,96 @@
+.filtros-concurso {
+    --fc-azul: #2563eb;
+    --fc-azul-escuro: #1d4ed8;
+    --fc-azul-claro: #eaf2fc;
+    --fc-texto: #111827;
+    --fc-suave: #7a8496;
+    --fc-borda: #dfe5ee;
+
+    display: flex;
+   
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+}
+
+.filtros-concurso__select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 40px;
+}
+
+.filtros-concurso__select select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 100%;
+    padding: 0 36px 0 36px;
+    border: 1px solid var(--fc-borda);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--fc-texto);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.filtros-concurso__select select:hover {
+    background: var(--fc-azul-claro);
+}
+
+.filtros-concurso__select select:focus {
+    outline: none;
+    border-color: var(--fc-azul);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.filtros-concurso__icone,
+.filtros-concurso__seta {
+    position: absolute;
+    color: var(--fc-suave);
+    pointer-events: none;
+}
+
+.filtros-concurso__icone { left: 12px; }
+.filtros-concurso__seta { right: 11px; }
+
+.filtros-concurso__nova {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0px 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--fc-azul);
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.filtros-concurso__nova:hover {
+    background: var(--fc-azul-escuro);
+}
+
+.filtros-concurso__nova:focus-visible {
+    outline: 2px solid var(--fc-azul);
+    outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+    .filtros-concurso > * {
+        flex: 1 1 100%;
+    }
+    .filtros-concurso__select select {
+        width: 100%;
+    }
+    .filtros-concurso__nova {
+        justify-content: center;
+    }
+}

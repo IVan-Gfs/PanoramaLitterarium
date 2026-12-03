@@ -19,30 +19,56 @@ export class ConcursoControllerOrgFindAll {
     constructor(private readonly concursoServiceOrgFindAll: ConcursoServiceOrgFindAll ){}
 
     @UseGuards(JwtAccessGuard)
-    @Get(ROTA.CONCURSO.LIST+'/organization')
-    async findAllByOrganizacao(
-        @Req() res: requestWithUser,
-        @Query() queryStrings: ConcursoParamsDTO
-    ): Promise<Result<Page<ConcursoListOrgDTO>>>{
-        const  {page, pageSize, props, order, searchTerm, orderBy, categorias} = queryStrings
-        const organizacaoId = res.user.perfil?.organizacao?.id;
-        if (!organizacaoId) {
-            throw new ForbiddenException('Apenas usuários vinculados a uma Organização podem visualizar grupos de critérios');
-        }
+@Get(ROTA.CONCURSO.LIST + '/organization')
+async findAllByOrganizacao(
+    @Req() res: requestWithUser,
+    @Query() queryStrings: ConcursoParamsDTO
+): Promise<Result<Page<ConcursoListOrgDTO>>> {
 
-        const response = await this.concursoServiceOrgFindAll.findAllByOrganizacao(
-            organizacaoId,
-            page ? Number(page): PAGINATION.PAGE,
-            pageSize ? Number(pageSize): PAGINATION.PAGESIZE,
-            props ? props : CONCURSO.TABLE_FIELDS.TITULO,
-            order ? order : PAGINATION.ASC,
-            searchTerm,
-            orderBy ? orderBy : CONCURSO.TABLE_FIELDS.TITULO,
-            categorias,
+    const {
+        page,
+        pageSize,
+        props,
+        order,
+        searchTerm,
+        orderBy,
+        categorias,
+        filters
+    } = queryStrings;
+
+
+    const organizacaoId = res.user.perfil?.organizacao?.id;
+
+    if (!organizacaoId) {
+        throw new ForbiddenException(
+            'Apenas usuários vinculados a uma Organização podem visualizar grupos de critérios'
         );
-        const MENSAGENS = criarMensagemOperacao(CONCURSO.ENTITY)
-        const mensagem = response.content.length > 0 ?  MENSAGENS.LISTAR.SUCESSO : MENSAGENS.LISTAR.ERRO;
-
-        return MensagemSistema.showMensagem(HttpStatus.OK, mensagem, response, res.path, null)
     }
+
+    const response = await this.concursoServiceOrgFindAll.findAllByOrganizacao(
+        organizacaoId,
+        page ? Number(page) : PAGINATION.PAGE,
+        pageSize ? Number(pageSize) : PAGINATION.PAGESIZE,
+        props ?? CONCURSO.TABLE_FIELDS.TITULO,
+        order ?? PAGINATION.ASC,
+        searchTerm,
+        orderBy ?? CONCURSO.TABLE_FIELDS.TITULO,
+        categorias,
+        filters
+    );
+
+    const MENSAGENS = criarMensagemOperacao(CONCURSO.ENTITY);
+
+    const mensagem = response.content.length > 0
+        ? MENSAGENS.LISTAR.SUCESSO
+        : MENSAGENS.LISTAR.ERRO;
+
+    return MensagemSistema.showMensagem(
+        HttpStatus.OK,
+        mensagem,
+        response,
+        res.path,
+        null
+    );
+}
 }

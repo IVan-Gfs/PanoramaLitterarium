@@ -19,6 +19,7 @@ export interface ConcursoOrganizacao {
     motivoCancelamento: string | null;
     etapaAtual: number;
     imgCapa: string;
+    pdfEdital: string;
     categorias: Categoria[]; 
 }
 

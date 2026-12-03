@@ -1,4 +1,3 @@
-import { data } from "react-router-dom";
 import api from "../../../axios/config.axios";
 import { ROTA } from "../../../router/url";
 import type { ConcursoCreate } from "../type/Concurso";
@@ -8,7 +7,9 @@ export interface SearchParams {
     pageSize?: number;
     props?: string;
     order?: string;
-    search?: string;
+    orderBy?: string;
+    searchTerm?: string;
+    filters?: string;
 }
 
 export const apiGetConcursos = async (url: string, params: SearchParams) =>{
@@ -26,7 +27,7 @@ export const apiPostConcurso = async (data: ConcursoCreate) => {
     return response;
 };
 
-export const apiPutConcurso = async (idConcurso: number, data: any) => {
+export const apiPatchConcurso = async (idConcurso: number, data: any) => {
     const response = await api.patch(ROTA.CONCURSO.ATUALIZAR + idConcurso, data)
     return response;
 }

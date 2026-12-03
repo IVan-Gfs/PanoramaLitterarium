@@ -1,11 +1,12 @@
 import { Transform } from "class-transformer";
-import { IsBoolean, IsOptional } from "class-validator";
+import { IsBoolean, IsIn, IsObject, IsOptional } from "class-validator";
 
 export class ConcursoParamsDTO{
 
+
     @IsOptional() page?: string;
     @IsOptional() pageSize?: string;
-    @IsOptional() props?: string;
+    @IsOptional() props?: string; 
     @IsOptional() searchTerm?: string;
     @IsOptional() categorias?: string;
     @IsOptional() orderBy?: string;
@@ -30,4 +31,22 @@ export class ConcursoParamsDTO{
     })
     @IsBoolean()
     premioEmDinheiro?: boolean;
+
+    @IsOptional()
+    @IsIn(['RASCUNHO', 'PUBLICADO', 'PAUSADO', 'CANCELADO', 'ENCERRADO'])
+    status?: string;
+
+    @IsOptional()
+    @Transform(({ value }) => {
+        if (typeof value === 'string') {
+            try {
+                return JSON.parse(value);
+            } catch {
+                return value;
+            }
+        }
+        return value;
+    })
+    @IsObject()
+    filters?: Record<string, any>;
 }

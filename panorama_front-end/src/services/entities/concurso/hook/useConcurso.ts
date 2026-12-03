@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ConcursoOrganizacao, ConcursoOrganizacaoPaginado } from "../type/Concurso";
-import { apiDeleteConcurso, apiGetConcursos, apiPutConcurso, type SearchParams } from "../api/api.concurso";
+import { apiDeleteConcurso, apiGetConcursos, apiPatchConcurso, type SearchParams } from "../api/api.concurso";
 import { ROTA } from "../../../router/url";
+import {
+    OPCOES_ORDENACAO,
+    type ConcursoFilters,
+    type OrdenacaoKey,
+} from "../type/Filtros.ts";
 
 export const useConcurso = () => {
     const [concursos, setConcursos] = useState<ConcursoOrganizacao[]>([]);
@@ -17,13 +22,17 @@ export const useConcurso = () => {
     const [totalElements, setTotalElements] = useState<number>(0);
 
     //Filtragem
-    const [props, setProps] = useState<string>("titulo");
-
-    const [order, setOrder] = useState<string>("asc");
-
-    const [orderBy, setOrderBy] = useState<string>("id");
-
     const [searchTerm, setSearchTerm] = useState<string>("");
+
+    const [filters, setFilters] = useState<ConcursoFilters>({});
+
+    const [props, setProps] = useState<string>("titulo")
+
+    const [ordenacao, setOrdenacao] = useState<OrdenacaoKey>("recentes");
+
+    // Campo e direção derivados da opção de ordenação escolhida
+    let { orderBy, order } =
+        OPCOES_ORDENACAO.find((o) => o.key === ordenacao) ?? OPCOES_ORDENACAO[0];
 
     const [concursoParaExcluir, setConcursoParaExcluir] = useState<ConcursoOrganizacao | null>(null);
 
@@ -39,7 +48,7 @@ export const useConcurso = () => {
             id: number
         ): Promise<ConcursoOrganizacao | null> => {
             try {
-                const response = await apiPutConcurso(id, payload);
+                const response = await apiPatchConcurso(id, payload);
                 return response.data.dados;
             } catch (error) {
                 console.error("Erro ao atualizar concurso", error);
@@ -84,11 +93,22 @@ export const useConcurso = () => {
         setLoading(true);
 
         try {
+
+            const activeFilters = Object.fromEntries(
+                Object.entries(filters).filter(
+                    ([, value]) => value !== undefined && value !== null && value !== ""
+                )
+            );
             const params: SearchParams = {
                 page: currentPage,
                 pageSize,
                 props,
+                orderBy,
                 order,
+                ...(searchTerm && { searchTerm }),
+                ...(Object.keys(activeFilters).length > 0 && {
+                    filters: JSON.stringify(activeFilters)
+                }),
             };
 
             const data = await buscarConcurso(params);
@@ -118,10 +138,11 @@ export const useConcurso = () => {
     }, [
         currentPage,
         pageSize,
+        orderBy,
         props,
         order,
-        orderBy,
         searchTerm,
+        filters,
         buscarConcurso,
     ]);
 
@@ -162,6 +183,7 @@ export const useConcurso = () => {
         }
     };
 
+    // ---------- Cancelamento (mesma dinâmica da exclusão) ----------
 
     const handleCancel = async (
         concurso: ConcursoOrganizacao,
@@ -251,32 +273,35 @@ export const useConcurso = () => {
         return sucesso;
     };
 
-
+    // ---------- Pesquisa ----------    
     const handleSearchChange = (
         value: string
     ) => {
-
+        setProps("titulo");
         setSearchTerm(value);
+        
+        setCurrentPage(1);
+    };
+
+
+    const handleFilterChange = <K extends keyof ConcursoFilters>(
+        key: K,
+        value: ConcursoFilters[K]
+    ) => {
+        setFilters((prev) => ({
+            ...prev,
+            [key]: value === "TODOS" || value === undefined
+                ? undefined
+                : value,
+        }));
 
         setCurrentPage(1);
     };
 
 
-    const handleOrderChange = (
-        value: string
-    ) => {
+    const handleOrdenacaoChange = (value: OrdenacaoKey) => {
 
-        setOrder(value);
-
-        setCurrentPage(1);
-    };
-
-
-    const handleOrderByChange = (
-        value: string
-    ) => {
-
-        setOrderBy(value);
+        setOrdenacao(value);
 
         setCurrentPage(1);
     };
@@ -289,19 +314,16 @@ export const useConcurso = () => {
         pageSize,
         totalPages,
         totalElements,
+        filters, 
 
-        props,
-        order,
-        orderBy,
         searchTerm,
-
-        setProps,
+        ordenacao,
 
         handlePageChange,
         handlePageSizeChange,
         handleSearchChange,
-        handleOrderChange,
-        handleOrderByChange,
+        handleOrdenacaoChange,
+        handleFilterChange,
 
         handleTogglePause,
         handleDelete,

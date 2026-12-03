@@ -15,7 +15,7 @@ export class ConcursoServiceFindOne {
                 where: {
                     id: BigInt(id),
                     status: {
-                        in: ["PUBLICADO", "ENCERRADO", "CANCELADO"]
+                        in: ["PUBLICADO", "ENCERRADO", "CANCELADO", "RASCUNHO"]
                     }
                 },
                 include: {
