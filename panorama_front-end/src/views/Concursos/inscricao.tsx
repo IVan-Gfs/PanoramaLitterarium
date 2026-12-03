@@ -240,7 +240,12 @@ export default function InscricaoConcurso() {
     };
 
     const botaoVoltar = (
-        <button type="button" className="inscricaoVoltar" onClick={() => navigate("/concursos")}>
+        <button type="button" className="inscricaoVoltar" onClick={() => {
+            if (location.key !== "default") {navigate(-1);
+            } else {
+                navigate("/portal/concursos");
+            }
+        }}>
             <img src={setaVoltar} alt="" className="inscricaoIconeVoltar" />
             <span>Voltar para concursos</span>
         </button>
