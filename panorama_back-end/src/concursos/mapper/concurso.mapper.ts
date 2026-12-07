@@ -45,6 +45,10 @@ export class ConcursoMapper {
         ? (dto.prazoInscricao ? new Date(dto.prazoInscricao) : null)
         : undefined,
 
+      dataFinalizacao: dto.dataFinalizacao !== undefined
+        ? (dto.dataFinalizacao ? new Date(dto.dataFinalizacao) : null)
+        : undefined,
+
 
       grupoCriterio: grupoCriterio !== undefined
         ? (grupoCriterio ? { connect: { id: BigInt(grupoCriterio) } } : { disconnect: true })

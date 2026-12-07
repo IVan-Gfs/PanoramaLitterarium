@@ -89,7 +89,6 @@ export const fieldsConcurso: (keyof Concurso)[] = [
   CONCURSO.FIELDS.DESCRICAO,
   CONCURSO.FIELDS.PRAZO_INSCRICAO,
   CONCURSO.FIELDS.IMAGEM_CAPA,
-  CONCURSO.FIELDS.GENERO_LITERARIO,
 
 ];
 
@@ -102,5 +101,5 @@ export const mapaCampoParaMensagem: Record<
   descricao: "DESCRICAO",
   prazoInscricao: "PRAZO_INSCRICAO",
   imgCapa: "IMAGEM_CAPA",
-  generoLiterario: "GENERO_LITERARIO",
+  categorias: "GENERO_LITERARIO",
 };

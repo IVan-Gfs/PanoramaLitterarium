@@ -128,7 +128,7 @@ export const Sidebar: React.FC = () => {
         <div className="logo-placeholder">
 
           <Link to="/portal/visao-geral">
-                    <img src="/logo.svg" alt="logo" className="logo" />
+                    <img src="/logo.svg" alt="logo" className="logo-side-menu" />
           </Link>
         </div>
       </div>

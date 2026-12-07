@@ -109,6 +109,7 @@ model Concurso {
   custoSelecionados Decimal?        @db.Decimal(10, 2)
   status            StatusConcurso? @default(RASCUNHO)
   motivoCancelamento  String?       @db.Text
+  triagemConcluidaEm DateTime?
   banca             Banca[]
   grupoCriterio     GrupoCriterio?  @relation(fields: [grupoCriterioId], references: [id], map: "Concurso_grupoCriterioId_fkey")
   organizacao       Organizacao     @relation(fields: [organizacaoId], references: [id], map: "Concurso_organizacaoId_fkey")
@@ -262,6 +263,8 @@ model Submissao {
   categoriaId      BigInt
   status           SubmissaoStatus    @default(PENDENTE)
   notaFinal        Decimal?           @db.Decimal(5, 2)
+  motivoDesclassificacao String?   @db.Text 
+  triadoEm               DateTime?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   analiseAvaliacao AnaliseAvaliacao[]

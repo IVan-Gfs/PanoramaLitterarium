@@ -52,10 +52,14 @@ const ListagemConcursoPortal: React.FC = () => {
 
     // Leva para a tela de edição (reaproveita a tela de publicação)
     const handleEdit = (concurso: ConcursoOrganizacao) => {
-        navigate(`/portal/concursos/editar/${concurso.id}`);
+        navigate(`/portal/concursos/listagem/editar/${concurso.id}`);
     };
 
-    const handleTriagem = () => { }
+    const handleTriagem = (concurso: ConcursoOrganizacao) => {
+        navigate(`/portal/concursos/listagem/triagem/${concurso.id}`, {
+            state: { concursoId: concurso.id, concurso },
+        });
+    };
 
     const columns: ListagemColumn<ConcursoOrganizacao>[] = [
         {

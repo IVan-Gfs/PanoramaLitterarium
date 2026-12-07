@@ -36,9 +36,14 @@ export default function CriarConcursoPortal() {
 
     // Mostra o título do concurso no breadcrumb (Editar > título)
     useEffect(() => {
-        setRotulo(c.titulo);
-        return () => setRotulo(c.titulo);
-    }, [c.titulo, setRotulo]);
+        if (id) {
+            setRotulo("Editar");
+        } else {
+            setRotulo("Publicar");
+        }
+
+        return () => setRotulo(undefined);
+    }, [id, setRotulo]);
 
     // Só é "edição de publicado" quando já carregou e o status não é rascunho
     const editandoPublicado =
@@ -556,7 +561,8 @@ export default function CriarConcursoPortal() {
                             <p>Explique o que os participantes poderão receber.</p>
                         </div>
 
-                        <div className="criacao-card">
+                        <div className="premiacao-grid">
+                            <div className="criacao-card">
                             <div className="card-titulo">
                                 <Trophy />
                                 <h3>
@@ -591,6 +597,36 @@ export default function CriarConcursoPortal() {
                                 <span>Inclui premiação em dinheiro?</span>
                             </label>
                         </div>
+                        <div className="criacao-card">
+                                <div className="card-titulo">
+                                    <ClipboardClock />
+                                    <h3>Prazo de Finalização</h3>
+                                </div>
+
+                                <p className="card-descricao">
+                                    Informe o prazo final para a conclusão do concurso.
+                                </p>
+
+                                <div className="campo">
+                                    <label htmlFor="prazo-finalizacao">
+                                        Data limite para finalização
+                                        <span className="obrigatorio">*</span>
+                                    </label>
+
+                                    <input
+                                        id="prazo-finalizacao"
+                                        type="date"
+                                        value={c.dataFinalizacao}
+                                        onChange={(e) =>
+                                            c.setDataFinalizacao(e.currentTarget.value)
+                                        }
+                                        min={c.isEdicao ? undefined : new Date().toLocaleDateString("en-CA")}
+                                        required
+                                    />
+                                </div>
+                        </div>
+                        </div>
+                        
 
                         <div className="resumo-categorias">
                             <strong>Categorias selecionadas</strong>

@@ -1,7 +1,6 @@
 import { Controller, ForbiddenException, Get, HttpStatus, Query, Req, UseGuards } from "@nestjs/common";
 import { ROTA } from "src/commons/constants/url.sistema";
 import { MensagemSistema } from "src/commons/mensagem/mensagem.sistema";
-import { Request } from "express";
 import { Result } from "src/commons/mensagem/mensagem";
 import { PAGINATION } from "src/commons/enums/paginacao.enum";
 import { CONCURSO } from "../constants/concurso.constants";
@@ -18,7 +17,7 @@ export class ConcursoControllerOrgFindAll {
 
     constructor(private readonly concursoServiceOrgFindAll: ConcursoServiceOrgFindAll ){}
 
-    @UseGuards(JwtAccessGuard)
+@UseGuards(JwtAccessGuard)
 @Get(ROTA.CONCURSO.LIST + '/organization')
 async findAllByOrganizacao(
     @Req() res: requestWithUser,

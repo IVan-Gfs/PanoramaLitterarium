@@ -1,0 +1,11 @@
+
+.contador-resultados {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--cor-texto-suave, #475569);
+}
+
+.contador-resultados strong {
+    color: var(--cor-texto, #0f172a);
+    font-weight: 600;
+}

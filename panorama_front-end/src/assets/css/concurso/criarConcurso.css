@@ -995,6 +995,13 @@
 
 /* Premiação */
 
+.premiacao-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
 .check-premiacao-dinheiro {
   display: flex;
   align-items: center;

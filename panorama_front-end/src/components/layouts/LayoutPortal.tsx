@@ -2,7 +2,7 @@ import { Sidebar } from '../menu/sideBarMenu';
 import { Outlet } from 'react-router-dom';
 
 import '../../assets/css/portal.css';
-import BreadcrumbPortal from './BreadCrumbPortal';
+import BreadcrumbPortal from '../layouts/BreadcrumbPortal';
 
 function LayoutPortal() {
     return (

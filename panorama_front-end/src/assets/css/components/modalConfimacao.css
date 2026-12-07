@@ -154,6 +154,94 @@
     border-color: #b91c1c;
 }
 
+/* ---------- Variantes ---------- */
+
+.modal-confirmacao--sucesso .modal-confirmacao__icone {
+    background: var(--cor-sucesso-clara, #dcfce7);
+    color: var(--cor-sucesso, #16a34a);
+}
+
+.modal-confirmacao--sucesso .modal-confirmacao__btn--confirmar {
+    background: var(--cor-sucesso, #16a34a);
+    border-color: var(--cor-sucesso, #16a34a);
+    color: #fff;
+}
+
+.modal-confirmacao--sucesso .modal-confirmacao__btn--confirmar:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.modal-confirmacao--informacao .modal-confirmacao__icone {
+    background: var(--cor-primaria-clara, #eff4ff);
+    color: var(--cor-primaria, #1d4ed8);
+}
+
+.modal-confirmacao--informacao .modal-confirmacao__btn--confirmar {
+    background: var(--cor-primaria, #1d4ed8);
+    border-color: var(--cor-primaria, #1d4ed8);
+    color: #fff;
+}
+
+.modal-confirmacao--informacao .modal-confirmacao__btn--confirmar:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+/* ---------- Campo de motivo ---------- */
+
+.modal-confirmacao__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    margin-top: 0.75rem;
+    text-align: left;
+}
+
+.modal-confirmacao__campo label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.modal-confirmacao__obrigatorio {
+    color: #dc2626;
+}
+
+.modal-confirmacao__campo textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--cor-borda, #dbe3ef);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.modal-confirmacao__campo textarea:focus {
+    outline: 2px solid var(--cor-primaria, #1d4ed8);
+    outline-offset: 1px;
+}
+
+.modal-confirmacao__campo textarea[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+.modal-confirmacao__campo-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+}
+
+.modal-confirmacao__erro-campo {
+    color: #dc2626;
+}
+
+.modal-confirmacao__contador {
+    color: var(--cor-texto-suave, #475569);
+}
+
 @keyframes modal-overlay-entrada {
     from {
         opacity: 0;

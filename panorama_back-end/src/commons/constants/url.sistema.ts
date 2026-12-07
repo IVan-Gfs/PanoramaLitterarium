@@ -85,5 +85,7 @@ export const ROTA = {
 
   CRITERIO: gerarRotasSistema(CRITERIO),
   GRUPO_CRITERIO: gerarRotasSistema(GRUPO_CRITERIO)
+
+  
 };
 
