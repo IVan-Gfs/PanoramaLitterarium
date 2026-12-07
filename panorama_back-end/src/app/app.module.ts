@@ -14,6 +14,7 @@ import { EmailModule } from 'src/mail/email.modules';
 import { PerfilModule } from 'src/perfil/perfil.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsuarioModule } from 'src/usuario/usuario.module';
+import { DashboardModule } from 'src/dashboard/dashboard.module';
 
 
 
@@ -32,12 +33,14 @@ import { UsuarioModule } from 'src/usuario/usuario.module';
     AuthModule,
     UsuarioModule,
     PerfilModule,
+    DashboardModule,
     ConcursoModule,
     CategoriaModule,
     CriterioModule,
     StorageModule,
     InscricaoModule,
     ObrasModule,
+
   ],
 })
 export class AppModule {}

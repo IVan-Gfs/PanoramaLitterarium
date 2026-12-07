@@ -8,6 +8,8 @@ export interface DadosPdfObra {
   texto: string;
   categoria: string;
   situacao: string; // rótulo: "Pendente", "Aprovada"...
+  motivoDesclassificacao?: string;
+  triadoEm?: string; // data/hora da triagem, se houver
   situacaoChave: string; // PENDENTE | APROVADA | DESCLASSIFICADA
   concurso: string;
   geradoEm: string;
@@ -122,6 +124,8 @@ export function renderizarPdf(dados: DadosPdfObra): Promise<Buffer> {
     const largura = doc.page.width - L * 2;
 
     let rotuloCabecalho = 'Ficha da obra';
+    let textoDaObraEmAndamento = false;
+
 
     // ---------- Cabeçalho de cada página ----------
     const desenharCabecalho = () => {
@@ -170,7 +174,19 @@ export function renderizarPdf(dados: DadosPdfObra): Promise<Buffer> {
 
     desenharCabecalho(); // 1ª página (o evento não dispara para ela)
     rotuloCabecalho = dados.titulo; // páginas seguintes mostram o título da obra
-    doc.on('pageAdded', desenharCabecalho);
+
+
+    // Controla a recuperação da formatação durante a paginação.
+    doc.on('pageAdded', () => {
+      desenharCabecalho();
+
+      if (textoDaObraEmAndamento) {
+        doc
+          .font(F.corpo)
+          .fontSize(T.tamanhos.corpo)
+          .fillColor(T.cores.texto);
+      }
+    });
 
     // ---------- Blocos reutilizáveis ----------
     const kicker = (texto: string) => {
@@ -345,15 +361,28 @@ export function renderizarPdf(dados: DadosPdfObra): Promise<Buffer> {
           .font(F.corpoItalico)
           .fontSize(T.tamanhos.corpo)
           .fillColor(T.cores.suave)
-          .text('Esta obra não possui texto.', L, doc.y, { width: largura });
+          .text('Esta obra não possui texto.', L, doc.y, {
+            width: largura,
+          });
+
         return;
       }
 
-      doc
-        .font(F.corpo)
-        .fontSize(T.tamanhos.corpo)
-        .fillColor(T.cores.texto)
-        .text(texto, L, doc.y, { width: largura, align: 'left', lineGap: 5 });
+      textoDaObraEmAndamento = true;
+
+      try {
+        doc
+          .font(F.corpo)
+          .fontSize(T.tamanhos.corpo)
+          .fillColor(T.cores.texto)
+          .text(texto, L, doc.y, {
+            width: largura,
+            align: 'left',
+            lineGap: 5,
+          });
+      } finally {
+        textoDaObraEmAndamento = false;
+      }
     };
 
     // ---------- Conteúdo ----------
@@ -361,7 +390,9 @@ export function renderizarPdf(dados: DadosPdfObra): Promise<Buffer> {
       ...(dados.concurso ? [{ rotulo: 'Concurso', valor: dados.concurso }] : []),
       { rotulo: 'Categoria', valor: dados.categoria },
       { rotulo: 'Situação', situacao: { texto: dados.situacao, chave: dados.situacaoChave } },
-      { rotulo: 'Data de download', valor: dados.geradoEm },
+      ...(dados.motivoDesclassificacao ? [{ rotulo: 'Justificativa', valor: dados.motivoDesclassificacao }] : []),
+      ...(dados.triadoEm ? [{ rotulo: 'Triagem', valor: dados.triadoEm }] : []),
+      { rotulo: 'Gerado em', valor: dados.geradoEm },
     ];
 
     kicker('Ficha da obra');
@@ -377,11 +408,11 @@ export function renderizarPdf(dados: DadosPdfObra): Promise<Buffer> {
       cartao(
         autor
           ? [
-              { rotulo: 'Nome', valor: autor.nome },
-              ...(autor.pseudonimo ? [{ rotulo: 'Pseudônimo', valor: autor.pseudonimo }] : []),
-              { rotulo: 'E-mail', valor: autor.email },
-              ...(autor.telefone ? [{ rotulo: 'Telefone', valor: autor.telefone }] : []),
-            ]
+            { rotulo: 'Nome', valor: autor.nome },
+            ...(autor.pseudonimo ? [{ rotulo: 'Pseudônimo', valor: autor.pseudonimo }] : []),
+            { rotulo: 'E-mail', valor: autor.email },
+            ...(autor.telefone ? [{ rotulo: 'Telefone', valor: autor.telefone }] : []),
+          ]
           : [{ rotulo: 'Autor', valor: 'Não identificado' }],
         { fundo: T.cores.primariaClara, borda: T.cores.primariaBorda },
         'Dados do autor',

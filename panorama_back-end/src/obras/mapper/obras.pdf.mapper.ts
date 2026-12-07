@@ -45,6 +45,8 @@ export function toDadosPdf(submissao: SubmissaoPdf, geradoEm: Date): DadosPdfObr
     texto: submissao.obra.texto ?? '',
     categoria: submissao.categoria.nome,
     situacaoChave: submissao.status,
+    motivoDesclassificacao: submissao.motivoDesclassificacao ?? undefined,
+    triadoEm: submissao.triadoEm ? formatadorData.format(submissao.triadoEm) : undefined,
     situacao: ROTULO_STATUS[submissao.status],
     concurso: concurso.titulo ?? '',
     geradoEm: formatadorData.format(geradoEm),

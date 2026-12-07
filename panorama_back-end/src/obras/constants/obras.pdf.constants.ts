@@ -13,6 +13,8 @@ export function autorEstaVisivel(status?: string | null): boolean {
 export const SELECT_PDF = Prisma.validator<Prisma.SubmissaoSelect>()({
   id: true,
   status: true,
+  motivoDesclassificacao: true,
+  triadoEm: true,
   categoria: { select: { nome: true } },
   obra: {
     select: {

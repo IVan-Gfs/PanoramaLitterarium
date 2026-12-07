@@ -166,6 +166,10 @@
     border-color: var(--cor-sucesso, #16a34a);
     color: #fff;
 }
+.modal-confirmacao--sucesso .modal-confirmacao__btn--confirmar:hover{
+    background: var(--cor-sucesso-escura, #15803d);
+    border-color: var(--cor-sucesso-escura, #15803d);
+}
 
 .modal-confirmacao--sucesso .modal-confirmacao__btn--confirmar:hover:not(:disabled) {
     filter: brightness(1.08);
