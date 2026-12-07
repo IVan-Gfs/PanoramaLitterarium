@@ -2,6 +2,7 @@
 import { CATEGORIA } from "../entities/categoria/constants/categoria.contants";
 import { CONCURSO } from "../entities/concurso/constants/concurso.constants";
 import { CRITERIO } from "../entities/criterio/constant/critério.constant";
+import { OBRAS } from "../entities/obras/constants/obra.contants";
 import { USUARIO } from "../entities/usuario/constant/usuario.constants";
 
 export const ROTA_SISTEMA = `panorama-litterarium/api/v1`;
@@ -20,6 +21,7 @@ function gerarRotaSistema(entity: string, folder?: string) {
   const base = `${ROTA_SISTEMA}/${entity}`;
   const base_path = `uploads/${folder}`;
   return {
+    BASE: `/${base}`,
     LISTAR: `/${base}/${LISTAR}`,
     CRIAR: `/${base}`,
     POR_ID: `/${base}/`,
@@ -60,6 +62,7 @@ export const ROTA = {
   CATEGORIA: gerarRotaSistema(CATEGORIA.ALIAS),
   USUARIO: gerarRotaSistema(USUARIO.ALIAS),
   GRUPO_CRITERIO: rotaSistema(CRITERIO.ALIAS_GROUPS),
+  TRIAGEM: gerarRotaSistema(OBRAS.TRIAGEM),
   STORAGE: gerarRotasStorage(),
   AUTH: gerarRotaAuth()
 };

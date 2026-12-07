@@ -56,6 +56,8 @@ export function useCriarConcurso(id?: string) {
   const [imagem, setImagem] = useState<ImagemSelecionada | null>(null);
   const [prazoInscricao, setPrazoInscricao] = useState("");
 
+  const [dataFinalizacao, setDataFinalizacao] = useState("");
+
   const [tema, setTema] = useState("");
   const [tipoEdital, setTipoEdital] = useState<TipoEdital>("link");
   const [editalLink, setEditalLink] = useState("");
@@ -84,6 +86,7 @@ export function useCriarConcurso(id?: string) {
 
   // Prazo original (usado para não bloquear edição de concursos cujo prazo já venceu)
   const prazoOriginal = concursoCarregado?.prazoInscricao?.substring(0, 10) ?? "";
+  const finalizacaoOriginal = concursoCarregado?.dataFinalizacao?.substring(0, 10) ?? "";
 
   // Efeito para o caso de formulário de edição
   useEffect(() => {
@@ -108,6 +111,11 @@ export function useCriarConcurso(id?: string) {
         setPrazoInscricao(
           concurso.prazoInscricao
             ? concurso.prazoInscricao.substring(0, 10)
+            : ""
+        );
+        setDataFinalizacao(
+          concurso.dataFinalizacao
+            ? concurso.dataFinalizacao.substring(0, 10)
             : ""
         );
 
@@ -331,6 +339,15 @@ export function useCriarConcurso(id?: string) {
         setErroValidacao("O prazo de inscrição não pode estar no passado.");
         return false;
       }
+
+      if( dataFinalizacao &&
+          dataFinalizacao !== finalizacaoOriginal &&
+          new Date(`${dataFinalizacao}T23:59:59`) < new Date()
+      ) {
+        setErroValidacao("A data de finalização não pode estar no passado.");
+        return false;
+      }
+      
     }
 
     if (etapa === 2 && categoriasSelecionadas.length === 0 && status != "RASCUNHO") {
@@ -433,6 +450,13 @@ export function useCriarConcurso(id?: string) {
             ).toISOString(),
           }
           : {}),
+        ...(dataFinalizacao
+          ? {
+            dataFinalizacao: new Date(
+              `${dataFinalizacao}T12:00:00`
+            ).toISOString(),
+          }
+          : {}),
         tema: tema.trim(),
         limiteObras: Number(limiteObras),
         limitesTexto: limitesObra.trim(),
@@ -509,6 +533,8 @@ export function useCriarConcurso(id?: string) {
     setDescricao,
     prazoInscricao,
     setPrazoInscricao,
+    dataFinalizacao,
+    setDataFinalizacao,
     imagem,
     selecionarImagem,
     arrastarImagem,

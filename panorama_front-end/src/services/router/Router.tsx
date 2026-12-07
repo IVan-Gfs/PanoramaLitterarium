@@ -40,7 +40,7 @@ import AvaliacoesPortal from "../../views/Portal/Avaliacoes";
 import ConfiguracoesPortal from "../../views/Portal/Configuracoes";
 import PerfilPortal from "../../views/Portal/Perfil";
 import InscricaoConcurso from "../../views/Concursos/inscricao";
-import { DetalhesParticipante } from "../../views/Portal/Concursos/DetalhesParticipante";
+import TriagemObras from "../../views/Portal/Concursos/Triagem";
 
 export const routes: RouteObject[] = [
     {
@@ -105,8 +105,8 @@ export const routes: RouteObject[] = [
                     { index: true, element: <Navigate to="visao-geral" replace /> },
                     { path: "visao-geral", element: <VisaoGeral /> },
                     { path: "concursos/publicar", element: <PublicarConcurso /> },
-                    { path: "concursos/editar/:id", element: <PublicarConcurso /> },
-                    { path: "concursos/editar", element: <Navigate to="/portal/concursos/listagem" replace /> },
+                    { path: "concursos/listagem/editar/:id", element: <PublicarConcurso /> },
+                    { path: "concursos/listagem/editar", element: <Navigate to="/portal/concursos/listagem" replace /> },
                     { path: "concursos/listagem", element: <ListagemConcursoPortal /> },
                     { path: "biblioteca/criterios", element: <CriteriosBiblioteca /> },
                     { path: "biblioteca/modelos", element: <ModelosInscricao /> },
@@ -125,6 +125,7 @@ export const routes: RouteObject[] = [
                     { path: "perfil", element: <PerfilPortal /> },
                     { path: "explorar/detalhes", element: <DetalhesConcurso /> },
                     { path: "explorar/detalhes/inscricao", element: <InscricaoConcurso/> },
+                    { path: "concursos/listagem/triagem/:id", element: <TriagemObras /> },
                 ]
             }
         ]

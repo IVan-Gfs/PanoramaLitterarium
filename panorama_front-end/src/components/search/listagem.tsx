@@ -9,7 +9,7 @@ import './listagem.css';
 
 export type ListagemColumn<T> = {
     key: string;
-    label: string;
+    label: ReactNode;
     width?: string;
     align?: 'left' | 'center' | 'right';
     render?: (item: T) => ReactNode;

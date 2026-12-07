@@ -1,7 +1,15 @@
-
-import React, { useEffect, useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import React, { useEffect, useState, type ReactNode } from "react";
+import { AlertTriangle, CircleCheck, Info, X } from "lucide-react";
 import "../../assets/css/components/modalConfimacao.css";
+
+export type VarianteModal = "perigo" | "sucesso" | "informacao";
+
+export interface CampoMotivo {
+    label?: string;
+    placeholder?: string;
+    obrigatorio?: boolean;
+    maxLength?: number;
+}
 
 interface ModalConfirmacaoProps {
     isOpen: boolean;
@@ -10,9 +18,23 @@ interface ModalConfirmacaoProps {
     descricao?: string;
     textoConfirmar?: string;
     textoCancelar?: string;
-    onConfirm: () => Promise<boolean | void> | boolean | void;
+
+    // "perigo" (padrão): alerta vermelho. "sucesso": verde. "informacao": azul.
+    variante?: VarianteModal;
+    // Substitui o ícone padrão da variante
+    icone?: ReactNode;
+    // Quando informado, exibe um campo de texto e envia o valor ao onConfirm
+    motivo?: CampoMotivo;
+
+    onConfirm: (motivo?: string) => Promise<boolean | void> | boolean | void;
     onClose: () => void;
 }
+
+const ICONES_PADRAO: Record<VarianteModal, ReactNode> = {
+    perigo: <AlertTriangle size={27} />,
+    sucesso: <CircleCheck size={27} />,
+    informacao: <Info size={27} />,
+};
 
 const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
     isOpen,
@@ -21,11 +43,24 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
     descricao = "Essa ação não poderá ser desfeita.",
     textoConfirmar = "Excluir",
     textoCancelar = "Cancelar",
+    variante = "perigo",
+    icone,
+    motivo,
     onConfirm,
     onClose,
 }) => {
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState(false);
+    const [motivoTexto, setMotivoTexto] = useState("");
+    const [erroMotivo, setErroMotivo] = useState(false);
+
+    // Limpa o estado toda vez que o modal abre
+    useEffect(() => {
+        if (!isOpen) return;
+        setMotivoTexto("");
+        setErroMotivo(false);
+        setErro(false);
+    }, [isOpen]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -45,12 +80,23 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
 
     if (!isOpen) return null;
 
+    const limiteMotivo = motivo?.maxLength ?? 2000;
+
     const handleConfirm = async () => {
+        const textoMotivo = motivoTexto.trim();
+
+        if (motivo?.obrigatorio && !textoMotivo) {
+            setErroMotivo(true);
+            return;
+        }
+
         setLoading(true);
         setErro(false);
 
         try {
-            const sucesso = await onConfirm();
+            const sucesso = await onConfirm(
+                motivo ? textoMotivo || undefined : undefined,
+            );
 
             if (sucesso === false) {
                 setErro(true);
@@ -75,7 +121,7 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
             }}
         >
             <div
-                className="modal-confirmacao"
+                className={`modal-confirmacao modal-confirmacao--${variante}`}
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="modal-confirmacao-titulo"
@@ -92,7 +138,7 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
                 </button>
 
                 <div className="modal-confirmacao__icone">
-                    <AlertTriangle size={27} />
+                    {icone ?? ICONES_PADRAO[variante]}
                 </div>
 
                 <h2 id="modal-confirmacao-titulo">
@@ -110,6 +156,51 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
                     <p className="modal-confirmacao__descricao">
                         {descricao}
                     </p>
+                )}
+
+                {motivo && (
+                    <div className="modal-confirmacao__campo">
+                        <label htmlFor="modal-confirmacao-motivo">
+                            {motivo.label ?? "Motivo"}
+                            {motivo.obrigatorio && (
+                                <span className="modal-confirmacao__obrigatorio"> *</span>
+                            )}
+                        </label>
+
+                        <textarea
+                            id="modal-confirmacao-motivo"
+                            value={motivoTexto}
+                            onChange={(event) => {
+                                setMotivoTexto(event.currentTarget.value);
+                                setErroMotivo(false);
+                            }}
+                            placeholder={motivo.placeholder}
+                            maxLength={limiteMotivo}
+                            rows={4}
+                            disabled={loading}
+                            autoFocus
+                            aria-invalid={erroMotivo}
+                            aria-describedby={erroMotivo ? "modal-confirmacao-motivo-erro" : undefined}
+                        />
+
+                        <div className="modal-confirmacao__campo-rodape">
+                            {erroMotivo ? (
+                                <span
+                                    id="modal-confirmacao-motivo-erro"
+                                    className="modal-confirmacao__erro-campo"
+                                    role="alert"
+                                >
+                                    Informe o motivo para continuar.
+                                </span>
+                            ) : (
+                                <span />
+                            )}
+
+                            <span className="modal-confirmacao__contador">
+                                {motivoTexto.length}/{limiteMotivo}
+                            </span>
+                        </div>
+                    </div>
                 )}
 
                 {erro && (
