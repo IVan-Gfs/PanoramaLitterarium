@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { ROTA } from "../../router/url";
+import { apiVisaoGeral } from "../../views/views.api";
 
 export type ConcursoResumo = {
   id: string;
@@ -26,7 +28,6 @@ export type VisaoGeralResponse = {
   proximosPrazos: PrazoResumo[];
 };
 
-const API_URL = "/panorama-litterarium/api/v1/dashboard/visao-geral";
 
 export function useVisaoGeral() {
   const [data, setData] = useState<VisaoGeralResponse | null>(null);
@@ -38,10 +39,10 @@ export function useVisaoGeral() {
     setError(null);
 
     try {
-      const response = await axios.get<VisaoGeralResponse>(API_URL, {
-        withCredentials: true,
-      });
-      setData(response.data);
+      const response = await apiVisaoGeral();
+
+      console.log("chegou a chamada:", response); // Log the response data for debugging
+      setData(response);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(

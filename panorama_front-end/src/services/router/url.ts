@@ -59,6 +59,7 @@ function gerarRotasStorage(){
 
 export const ROTA = {
   CONCURSO: gerarRotaSistema(CONCURSO.ALIAS, CONCURSO.UPLOAD_FOLDER),
+  DASHBOARD: gerarRotaSistema(DASHBOARD),
   CATEGORIA: gerarRotaSistema(CATEGORIA.ALIAS),
   USUARIO: gerarRotaSistema(USUARIO.ALIAS),
   GRUPO_CRITERIO: rotaSistema(CRITERIO.ALIAS_GROUPS),

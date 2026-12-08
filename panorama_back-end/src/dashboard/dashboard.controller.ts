@@ -5,9 +5,11 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "@nestjs/passport";
 import { Request } from "express";
 import { DashboardService } from "./dashboard.service";
+import { ROTA } from "src/commons/constants/url.sistema";
+import JwtAccessGuard from "src/auth/config/guard/jwt.access.guard";
+import requestWithUser from "src/auth/config/requestWithUser.interface";
 
 type JwtRequest = Request & {
   user?: {
@@ -17,19 +19,19 @@ type JwtRequest = Request & {
   };
 };
 
-@Controller("dashboard")
-@UseGuards(AuthGuard("jwt"))
+@Controller(ROTA.DASHBOARD.BASE)
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
+  @UseGuards(JwtAccessGuard)
   @Get("visao-geral")
-  async obterVisaoGeral(@Req() req: JwtRequest) {
-    const usuarioId = req.user?.sub ?? req.user?.usuarioId ?? req.user?.id;
+  async obterVisaoGeral(@Req() res: requestWithUser,) {
+    const organizacaoId = res.user.perfil?.organizacao?.id;
 
-    if (!usuarioId) {
-      throw new UnauthorizedException("Usuário não identificado no token.");
+    if (!organizacaoId) {
+      throw new UnauthorizedException("Organização não identificada no token.");
     }
 
-    return this.dashboardService.obterVisaoGeral(String(usuarioId));
+    return this.dashboardService.obterVisaoGeral(String(organizacaoId));
   }
 }

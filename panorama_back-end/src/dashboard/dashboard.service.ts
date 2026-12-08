@@ -8,36 +8,17 @@ import { StatusConcurso, SubmissaoStatus } from "@prisma/client";
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
-  async obterVisaoGeral(usuarioIdString: string) {
-    let usuarioId: bigint;
+  async obterVisaoGeral(organizacaoIdString: string) {
+    let organizacaoId: bigint;
 
     try {
-      usuarioId = BigInt(usuarioIdString);
+      organizacaoId = BigInt(organizacaoIdString);
     } catch {
-      throw new ForbiddenException("Identificador de usuário inválido.");
+      throw new ForbiddenException("Identificador de organização inválido.");
     }
 
-    // A organização é obtida pelo usuário autenticado; não recebemos organizacaoId do frontend.
-    const perfil = await this.prisma.perfil.findUnique({
-      where: { usuarioId },
-      select: {
-        organizacao: {
-          select: { id: true },
-        },
-      },
-    });
-
-    if (!perfil) {
-      throw new NotFoundException("Perfil do usuário não encontrado.");
-    }
-
-    const organizacaoId = perfil.organizacao?.id;
-
-    if (!organizacaoId) {
-      throw new ForbiddenException("O usuário autenticado não pertence a uma organização.");
-    }
 
     const concursoPublicadoWhere = {
       organizacaoId,
@@ -92,23 +73,27 @@ export class DashboardService {
           imgCapa: true,
           status: true,
           dataFinalizacao: true,
+          etapaAtual: true,
         },
       }),
       this.prisma.concurso.findMany({
         where: {
           ...concursoPublicadoWhere,
-          dataFinalizacao: { gte: hoje },
+          OR: [
+            { prazoInscricao: { gte: hoje } },
+            { dataFinalizacao: { gte: hoje } },
+          ],
         },
-        orderBy: { dataFinalizacao: "asc" },
-        take: 3,
         select: {
           id: true,
           titulo: true,
+          prazoInscricao: true,
           dataFinalizacao: true,
         },
       }),
     ]);
-
+  
+    console.log(prazos)
     return {
       indicadores: {
         concursosAtivos,
@@ -120,29 +105,51 @@ export class DashboardService {
         titulo: concurso.titulo,
         imgCapa: concurso.imgCapa,
         status: concurso.status,
+        statusLabel: this.statusLabel(concurso.etapaAtual),
         dataFinalizacao: concurso.dataFinalizacao?.toISOString() ?? null,
       })),
       proximosPrazos: prazos
-        .filter((concurso) => concurso.dataFinalizacao !== null)
-        .map((concurso) => ({
-          concursoId: concurso.id.toString(),
-          titulo: concurso.titulo
-            ? `Finalização: ${concurso.titulo}`
-            : "Finalização de concurso",
-          data: concurso.dataFinalizacao!.toISOString(),
-        })),
+        .flatMap((concurso) => {
+          const eventos = [];
+
+          if (concurso.prazoInscricao && concurso.prazoInscricao >= hoje) {
+            eventos.push({
+              concursoId: concurso.id.toString(),
+              titulo: `Encerramento das inscrições: ${concurso.titulo}`,
+              tipo: "ENCERRAMENTO_INSCRICOES",
+              data: concurso.prazoInscricao.toISOString(),
+            });
+          }
+
+          if (concurso.dataFinalizacao && concurso.dataFinalizacao >= hoje) {
+            eventos.push({
+              concursoId: concurso.id.toString(),
+              titulo: `Finalização: ${concurso.titulo}`,
+              tipo: "FINALIZACAO",
+              data: concurso.dataFinalizacao.toISOString(),
+            });
+          }
+
+          return eventos;
+        })
+        .sort((a, b) => a.data.localeCompare(b.data))
+        .slice(0, 5),
     };
   }
 
-  private statusLabel(status: StatusConcurso): string {
-    const labels: Record<StatusConcurso, string> = {
-      RASCUNHO: "Rascunho",
-      PUBLICADO: "Publicado",
-      PAUSADO: "Pausado",
-      ENCERRADO: "Encerrado",
-      CANCELADO: "Cancelado",
-    };
+  private statusLabel(etapaConcurso: number | null): string {
 
-    return labels[status] ?? status;
+    if (etapaConcurso === 1) {
+      return "INCRIÇÕES ABERTAS";
+    } else if (etapaConcurso === 2) {
+      return "TRIAGEM EM ANDAMENTO";
+    } else if (etapaConcurso === 3) {
+      return "SELEÇÃO/AVALIAÇÃO";
+    } else if (etapaConcurso === 4) {
+      return "CONCURSO FINALIZADO";
+    } else {
+      return "";
+    }
+
   }
 }

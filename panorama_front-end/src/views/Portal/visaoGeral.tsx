@@ -11,10 +11,12 @@ import {
   Plus,
   Trophy,
   Users,
+  Zap,
 } from "lucide-react";
 
 import "../../assets/css/visao-geral.css";
 import { useVisaoGeral } from "../../services/entities/geral/useVisaoGeral";
+import { STORAGE_CONFIG } from "../../services/constants/sistema.constants";
 
 function formatDate(value?: string | null) {
   if (!value) return "Data não definida";
@@ -77,6 +79,58 @@ export default function VisaoGeral() {
           </button>
         </div>
       )}
+
+       {/* AÇÕES RÁPIDAS */}
+      <section className="pl-panel pl-quick-panel">
+
+        <div className="pl-panel-heading">
+          <h2>
+            <Zap size={21} />
+            Ações rápidas
+          </h2>
+        </div>
+
+        <div className="pl-quick-actions">
+
+          <button
+            type="button"
+            onClick={() => navigate("/portal/concursos/publicar")}
+          >
+            <Plus size={20} />
+            <span>Publicar nova seleção</span>
+            <ChevronRight size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/portal/concursos/listagem")}
+          >
+            <BookOpen size={20} />
+            <span>Listar concursos</span>
+            <ChevronRight size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/portal/comunicacao")}
+          >
+            <Mail size={20} />
+            <span>Enviar comunicação</span>
+            <ChevronRight size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/portal/talentos/autores")}
+          >
+            <Users size={20} />
+            <span>Acessar o Banco de Talentos</span>
+            <ChevronRight size={17} />
+          </button>
+
+        </div>
+
+      </section>
 
       {/* INDICADORES */}
       <section className="pl-metrics" aria-label="Indicadores gerais">
@@ -164,7 +218,7 @@ export default function VisaoGeral() {
                   <div className="pl-contest-cover">
                     {contest.imgCapa ? (
                       <img
-                        src={contest.imgCapa}
+                        src={ `${STORAGE_CONFIG.BASE_URL}/${contest.imgCapa}` }
                         alt={`Capa de ${contest.titulo || "concurso"}`}
                       />
                     ) : (
@@ -184,7 +238,9 @@ export default function VisaoGeral() {
                       className={`pl-status status-${(contest.status || "").toLowerCase()}`}
                     >
                       <i />
-                      {contest.statusLabel}
+                      <strong>
+                        {contest.statusLabel.toUpperCase()}
+                      </strong>
                     </span>
 
                     <small>
@@ -276,57 +332,6 @@ export default function VisaoGeral() {
 
       </section>
 
-      {/* AÇÕES RÁPIDAS */}
-      <section className="pl-panel pl-quick-panel">
-
-        <div className="pl-panel-heading">
-          <h2>
-            <Plus size={21} />
-            Ações rápidas
-          </h2>
-        </div>
-
-        <div className="pl-quick-actions">
-
-          <button
-            type="button"
-            onClick={() => navigate("/portal/concursos/publicar")}
-          >
-            <Plus size={20} />
-            <span>Publicar nova seleção</span>
-            <ChevronRight size={17} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/portal/concursos/listagem")}
-          >
-            <BookOpen size={20} />
-            <span>Listar concursos</span>
-            <ChevronRight size={17} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/portal/comunicacao")}
-          >
-            <Mail size={20} />
-            <span>Enviar comunicação</span>
-            <ChevronRight size={17} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/portal/talentos/autores")}
-          >
-            <Users size={20} />
-            <span>Acessar o Banco de Talentos</span>
-            <ChevronRight size={17} />
-          </button>
-
-        </div>
-
-      </section>
 
     </div>
   );
