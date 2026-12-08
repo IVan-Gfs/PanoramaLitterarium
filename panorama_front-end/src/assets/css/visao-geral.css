@@ -1,0 +1,528 @@
+
+/* CONTEÚDO DA VISÃO GERAL */
+
+.pl-content {
+  width: 100%;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 28px;
+  color: #172f4d;
+}
+
+/* INDICADORES */
+
+.pl-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.pl-metric-card {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #e0e9f2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(35, 71, 108, 0.035);
+}
+
+.pl-metric-icon {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.pl-metric-icon.blue {
+  color: #1767b7;
+  background: #e6f1fc;
+}
+
+.pl-metric-icon.amber {
+  color: #c87a08;
+  background: #fff3df;
+}
+
+.pl-metric-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pl-metric-copy strong {
+  color: #183b60;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pl-metric-copy span {
+  color: #71869d;
+  font-size: 12px;
+}
+
+.pl-metric-card > b {
+  color: #183b60;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+/* PAINÉIS PRINCIPAIS */
+
+.pl-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(280px, 0.85fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.pl-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e0e9f2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(35, 71, 108, 0.025);
+}
+
+.pl-panel-heading {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 20px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.pl-panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  color: #183b60;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pl-panel-heading h2 svg {
+  flex-shrink: 0;
+  color: #1767b7;
+}
+
+/* BOTÃO VER TODOS */
+
+.pl-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: #0864d8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pl-text-link:hover {
+  color: #034ca9;
+}
+
+/* LISTAGEM DE CONCURSOS */
+
+.pl-contest-list {
+  padding: 0 10px 0px 18px;
+}
+
+.pl-contest-row {
+  min-height: 135px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 5px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.pl-contest-row:last-child {
+  border-bottom: 0;
+}
+
+.pl-contest-cover {
+  width: 150px;
+  height: 150px;
+  flex: 0 0 150px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #eaf3fc;
+}
+
+.pl-contest-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid #e0e9f2;
+  border-radius: 7px;
+}
+
+.pl-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #6e94b8;
+}
+
+.pl-contest-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pl-contest-info > strong {
+  color: #183b60;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.pl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #e8f7f1;
+  color: #16815e;
+  font-size: 12px;
+}
+
+.pl-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pl-status.status-publicado {
+  background: #e8f7f1;
+  color: #16815e;
+}
+
+.pl-status.status-pausado {
+  background: #fff4df;
+  color: #a96a08;
+}
+
+.pl-contest-info small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #71869d;
+  font-size: 14px;
+}
+
+.pl-contest-info small svg {
+  flex-shrink: 0;
+  color: #6787a7;
+}
+
+/* BOTÃO GERENCIAR */
+
+.pl-outline-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border: 1px solid #a9c9ec;
+  border-radius: 7px;
+  background: #fff;
+  color: #0864d8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  margin-left: auto;
+  align-self: flex-end;
+}
+
+.pl-outline-button:hover {
+  background: #f4f9ff;
+  border-color: #7fb0f1;
+}
+
+/* PRÓXIMOS PRAZOS */
+
+.pl-deadline-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-deadline-row {
+  min-height: 73px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid #edf1f5;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pl-deadline-row:last-child {
+  border-bottom: 0;
+}
+
+.pl-deadline-row:hover {
+  background: #f8fbff;
+}
+
+.pl-date-tile {
+  width: 100px;
+  min-width: 100px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #e9f3fc;
+  color: #183b60;
+}
+
+.pl-date-tile b {
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.pl-date-tile small {
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.pl-deadline-title {
+  color: #344e69;
+  font-size: 16px;
+  line-height: 1.4;
+  
+}
+
+/* ESTADOS VAZIOS */
+
+.pl-empty-state {
+  min-height: 115px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 18px;
+  color: #8295a8;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* AÇÕES RÁPIDAS */
+
+.pl-quick-panel {
+  padding-bottom: 17px;
+  margin-bottom: 40px;
+}
+
+.pl-quick-panel .pl-panel-heading {
+  border-bottom: 0;
+}
+
+.pl-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 17px;
+}
+
+.pl-quick-actions button {
+  min-width: 0;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #e0e9f2;
+  border-radius: 8px;
+  background: #fbfdff;
+  color: #1767b7;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.pl-quick-actions button:hover {
+  border-color: #a9c9ec;
+  background: #f4f9ff;
+}
+
+.pl-quick-actions button > svg:first-child {
+  flex-shrink: 0;
+}
+
+.pl-quick-actions button span {
+  flex: 1;
+  color: #203c5b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pl-quick-actions button > svg:last-child {
+  flex-shrink: 0;
+  color: #1767b7;
+}
+
+/* ERRO */
+
+.pl-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border: 1px solid #f1caca;
+  border-radius: 8px;
+  background: #fff7f7;
+  color: #9c3434;
+  font-size: 13px;
+}
+
+.pl-error button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #9c3434;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1200px) {
+  .pl-dashboard-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+  }
+
+  .pl-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pl-metric-card {
+    gap: 11px;
+    padding: 15px;
+  }
+
+  .pl-metric-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+}
+
+@media (max-width: 850px) {
+  .pl-content {
+    padding: 20px;
+  }
+
+  .pl-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pl-metrics {
+    gap: 10px;
+  }
+
+  .pl-metric-card {
+    flex-wrap: wrap;
+  }
+
+  .pl-metric-copy span {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pl-content {
+    padding: 16px 12px;
+  }
+
+  .pl-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .pl-metric-card {
+    min-height: 76px;
+    flex-wrap: nowrap;
+  }
+
+  .pl-metric-copy span {
+    display: block;
+  }
+
+  .pl-metric-card > b {
+    font-size: 25px;
+  }
+
+  .pl-panel-heading {
+    padding: 0 13px;
+  }
+
+  .pl-panel-heading h2 {
+    font-size: 14px;
+  }
+
+  .pl-contest-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 3px;
+    align-items: stretch;
+    
+  }
+
+  .pl-contest-cover {
+    width: 62px;
+    height: 76px;
+    flex-basis: 62px;
+  }
+
+  .pl-contest-info {
+    min-width: calc(100% - 78px);
+  }
+
+  .pl-outline-button {
+    margin-left: 74px;
+  }
+
+  .pl-quick-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pl-quick-actions button {
+    min-height: 55px;
+  }
+
+  .pl-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

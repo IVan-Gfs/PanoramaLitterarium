@@ -22,7 +22,6 @@ import Parceiros from "../../views/Menu/parceiros";
 import Contato from "../../views/Menu/contato";
 import CadastrarUsuario from "../../views/Usuario/cadastrarUsuario";
 import LayoutPortal from "../../components/layouts/LayoutPortal";
-import VisaoGeral from "../../views/Portal/visaoGeral";
 import PublicarConcurso from "../../views/Portal/Concursos/Publicar";
 import ListagemConcursoPortal from "../../views/Portal/Concursos/Listagem";
 import CriteriosBiblioteca from "../../views/Portal/Biblioteca/Criterios";
@@ -41,6 +40,7 @@ import ConfiguracoesPortal from "../../views/Portal/Configuracoes";
 import PerfilPortal from "../../views/Portal/Perfil";
 import InscricaoConcurso from "../../views/Concursos/inscricao";
 import TriagemObras from "../../views/Portal/Concursos/Triagem";
+import VisaoGeral from "../../views/Portal/VisaoGeral";
 
 export const routes: RouteObject[] = [
     {

@@ -64,6 +64,7 @@ export const ROTA = {
 
   AUTH: gerarRotasAuth(),
   STORAGE: gerarRotasUpload('storage'),
+  DASHBOARD: gerarRotasSistema('dashboard'),
 
   USUARIO: gerarRotasSistema(USUARIO),
   PESSOA: gerarRotasSistema(PESSOA),
