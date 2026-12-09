@@ -93,7 +93,6 @@ export class DashboardService {
       }),
     ]);
   
-    console.log(prazos)
     return {
       indicadores: {
         concursosAtivos,

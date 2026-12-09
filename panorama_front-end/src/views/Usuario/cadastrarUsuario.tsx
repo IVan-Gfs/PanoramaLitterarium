@@ -84,20 +84,27 @@ export default function CadastrarUsuario() {
 
         {/* ── Telefone ── */}
         <div>
-          <label htmlFor="tel">Telefone:</label>
+          
+          <label htmlFor="tel">
+            <span className="asterisco">*</span>
+            Telefone:
+          </label>
           <input
             id="tel"
             type="tel"
             name="perfil.tel"
-            className="input"
+            className={errors[USUARIO.FIELDS.PERFIL.TEL] ? "input-error" : "input"}
             placeholder="(99) 99999-9999"
             onChange={(e) => {
               e.target.value = applyPhoneMask(e.target.value);
               const masked = applyPhoneMask(e.target.value);
               handleChangeField(USUARIO.FIELDS.PERFIL.TEL, masked);
+            }            
             }
-              
-            }
+            onBlur={(e) => validateField(USUARIO.FIELDS.PERFIL.TEL, e)}
+          />
+          <ErrorMessages
+            messages={errors[`${USUARIO.FIELDS.PERFIL.TEL}Mensagem`] as string[]}
           />
         </div>
 
