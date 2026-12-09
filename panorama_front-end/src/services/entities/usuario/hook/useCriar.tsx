@@ -132,6 +132,12 @@ export const useCriar = () => {
           messages.push(USUARIO.INPUT_ERROR.SENHA.NOT_EQUAL);
         break;
       }
+      case USUARIO.FIELDS.PERFIL.TEL: {
+        if (!value || String(value).trim() === "") {
+          messages.push(USUARIO.INPUT_ERROR.PERFIL.TEL.BLANK);
+        }
+        break;
+      }
 
       case ORGANIZACAO.FIELDS.NOME_FANTASIA: {
         if(!value || String(value).trim() === ""){
@@ -224,6 +230,16 @@ export const useCriar = () => {
       newErrors[`${USUARIO.FIELDS.CONFIRMAR_SENHA}Mensagem`] = confirmarMsgs;
       isValid = false;
     }
+
+    const tel = model.perfil?.tel;
+    if (!tel || tel.trim() === ""){
+      newErrors[USUARIO.FIELDS.PERFIL.TEL] = true;
+      newErrors[`${USUARIO.FIELDS.PERFIL.TEL}Mensagem`] = [
+        USUARIO.INPUT_ERROR.PERFIL.TEL.BLANK,
+      ];
+      isValid = false;
+    }
+      
 
     // — Campos por tipo de conta —
     if (tipo === "organizacao") {
