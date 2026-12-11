@@ -5,9 +5,9 @@ import requestWithUser from "src/auth/config/requestWithUser.interface";
 import { MensagemSistema } from "src/commons/mensagem/mensagem.sistema";
 import { Result } from "src/commons/mensagem/mensagem";
 import { InscricaoServiceCancel } from "../services/inscricao.service.cancel";
-import { InscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { INSCRICAO } from "../constants/inscricao.constants";
 import { obterParticipanteId } from "../inscricao.rules";
+import { ParticipanteInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Controller(ROTA.CONCURSO.BASE)
 export class InscricaoControllerCancel {
@@ -19,7 +19,7 @@ export class InscricaoControllerCancel {
     async cancel(
         @Param('inscricaoId', ParseIntPipe) inscricaoId: number,
         @Req() res: requestWithUser
-    ): Promise<Result<InscricaoResponseDTO>> {
+    ): Promise<Result<ParticipanteInscricaoResponseDTO>> {
 
         const participanteId = obterParticipanteId(res.user);
 

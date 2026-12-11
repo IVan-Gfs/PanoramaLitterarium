@@ -1,15 +1,15 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InscricaoStatus } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
-import { InscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { InscricaoMapper } from "../mapper/inscricao.mapper";
+import { ParticipanteInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Injectable()
 export class InscricaoServiceCancel {
 
     constructor(private readonly prismaService: PrismaService) {}
 
-    async cancel(inscricaoId: number, participanteId: bigint): Promise<InscricaoResponseDTO> {
+    async cancel(inscricaoId: number, participanteId: bigint): Promise<ParticipanteInscricaoResponseDTO> {
 
         const inscricao = await this.prismaService.inscricao.findUnique({
             where: { id: BigInt(inscricaoId) },
@@ -32,6 +32,6 @@ export class InscricaoServiceCancel {
             data: { status: InscricaoStatus.CANCELADA },
         });
 
-        return InscricaoMapper.toDTO(InscricaoResponseDTO, atualizada);
+        return InscricaoMapper.toDTO(ParticipanteInscricaoResponseDTO, atualizada);
     }
 }

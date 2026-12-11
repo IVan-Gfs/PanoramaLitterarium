@@ -1,10 +1,37 @@
 .inscricaoPagina {
+    width: 100%;
     max-width: 1000px;
     margin: 0 auto;
     padding: 32px 24px 56px;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    box-sizing: border-box;
+}
+.inscricaoCardAviso {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.inscricaoCardAviso > .inscricaoTextoAviso{
+    text-align: center;
+    font-size: 1.3em;
+}
+.inscricaoCardAviso > span {
+    color: #7ded54;
+    margin: 10px;
+}
+.inscricaoCardAviso > .inscricaoTextoAviso{
+    margin: 5px;
+}
+
+.inscricaoPagina *,
+.inscricaoPagina *::before,
+.inscricaoPagina *::after {
+    box-sizing: border-box;
 }
 
 /* Voltar */
@@ -18,7 +45,8 @@
     padding: 0;
     cursor: pointer;
     color: #1e293b;
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .inscricaoVoltar:hover span {
@@ -26,112 +54,146 @@
 }
 
 .inscricaoIconeVoltar {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
 }
 
 /* Cards */
 .inscricaoCard {
     background-color: #e6eef7;
     border: 1px solid #c7d7f0;
-    border-radius: 12px;
-    padding: 24px 28px;
+    border-radius: 14px;
+    padding: 28px 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
+/* Cabeçalho do concurso */
 .inscricaoCabecalho {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 6px 14px;
+    gap: 10px 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #cdddf2;
 }
 
 .inscricaoTitulo {
-    font-size: 22px;
+    font-size: clamp(20px, 2.4vw, 26px);
     font-weight: 700;
+    line-height: 1.25;
     color: #0f172a;
+    margin: 0;
+    flex: 1 1 360px;
 }
 
 .inscricaoOrganizador {
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.4;
     color: #334155;
     padding-left: 14px;
-    border-left: 2px solid #1d7fd8;
+    border-left: 3px solid #1d7fd8;
+    white-space: nowrap;
 }
 
 .inscricaoOrganizador strong {
     color: #1d7fd8;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .inscricaoSubtitulo {
-    margin-top: 4px;
-    font-size: 13px;
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.55);
+    border-left: 3px solid #1e5e8f;
+    font-size: 15px;
+    font-weight: 600;
     color: #1e5e8f;
+    line-height: 1.4;
 }
 
 .inscricaoTextoAviso {
     margin-top: 8px;
     font-size: 15px;
+    line-height: 1.5;
     color: #334155;
 }
 
-/* Dados do participante */
+/* Dados do participante em grid */
 .inscricaoDados {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 24px;
-    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    margin-top: 22px;
 }
 
 .inscricaoCampo {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    min-width: 0;
 }
 
-.inscricaoCampoPseudonimo {
-    flex: 1 1 300px;
+.inscricaoCampoCheio {
+    grid-column: 1 / -1;
 }
 
-.inscricaoCampoTelefone {
-    flex: 0 1 260px;
+.inscricaoCampoMeio {
+    grid-column: span 1;
 }
 
 .inscricaoLabel {
-    font-size: 13px;
-    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
 }
 
 .inscricaoObrigatorio {
     color: #dc2626;
-    margin-right: 2px;
+    margin-right: 3px;
 }
 
 .inscricaoInput {
     width: 100%;
-    height: 42px;
-    padding: 0 12px;
+    height: 46px;
+    padding: 0 14px;
     border: 1px solid #7fb2d9;
     border-radius: 8px;
-    background-color: #eef4fb;
+    background-color: #f8fbff;
     font-size: 15px;
-    color: #1e293b;
+    color: #0f172a;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.inscricaoInput:hover:not(:disabled):not(:read-only) {
+    border-color: #1d7fd8;
+}
+
+.inscricaoInput.inscricaoInputTituloObra {
+    background-color: #fff;
+    margin-bottom: 20px;
 }
 
 .inscricaoInput:read-only,
 .inscricaoInput:disabled {
     background-color: #dde7f2;
     color: #475569;
+    border-color: #b8cde3;
+    cursor: not-allowed;
 }
 
 .inscricaoInput:focus-visible {
-    outline: 2px solid #1d7fd8;
-    outline-offset: 1px;
+    outline: none;
+    border-color: #1d7fd8;
+    box-shadow: 0 0 0 3px rgba(29, 127, 216, 0.22);
+    background-color: #fff;
 }
 
 /* Aviso de concurso pago (provisório) */
 .inscricaoAvisoPagamento {
-    margin-top: 16px;
+    margin-top: 20px;
     padding: 12px 16px;
     border: 1px solid #f5d27a;
     border-radius: 8px;
@@ -146,6 +208,7 @@
     font-size: 18px;
     font-weight: 700;
     color: #0f172a;
+    margin: 0;
 }
 
 .inscricaoSecaoMais {
@@ -160,15 +223,23 @@
     margin: 12px 0 16px;
 }
 
+.inscricaoObraFixa {
+    background-color: #f5f6fa;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #dce5f2;
+}
+
 .inscricaoChip {
-    padding: 4px 18px;
+    padding: 6px 18px;
     border: 1px solid #2b7fbf;
     border-radius: 999px;
     background: transparent;
     color: #1e5e8f;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .inscricaoChip:hover:not(:disabled) {
@@ -182,7 +253,8 @@
 }
 
 .inscricaoChipSelecionado:hover:not(:disabled) {
-    background-color: #1d7fd8;
+    background-color: #166ab8;
+    border-color: #166ab8;
 }
 
 .inscricaoChipUsado {
@@ -202,7 +274,7 @@
 .inscricaoFonteInfo {
     font-size: 13px;
     color: #64748b;
-    margin-bottom: 6px;
+    margin: 0 0 8px;
 }
 
 .campoObra {
@@ -211,7 +283,7 @@
     resize: vertical;
     padding: 16px;
     border: 1px solid #7fb2d9;
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: #fff;
     color: #0f2a43;
     font-family: 'Times New Roman', Times, serif;
@@ -220,26 +292,30 @@
 }
 
 .campoObra:focus-visible {
-    outline: 2px solid #1d7fd8;
-    outline-offset: 1px;
+    outline: none;
+    border-color: #1d7fd8;
+    box-shadow: 0 0 0 3px rgba(29, 127, 216, 0.22);
 }
 
 /* Obras adicionais */
 .inscricaoObraExtra {
     margin-top: 24px;
+    background-color: #f5f6fa;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px solid #dce5f2;
 }
 
 .inscricaoObraExtraTopo {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 8px;
 }
 
-.inscricaoObraExtraTitulo {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
+.inscricaoObraExtraTopo .inscricaoChips {
+    margin: 0 0 12px;
 }
 
 .inscricaoRemover {
@@ -248,15 +324,18 @@
     color: #b91c1c;
     font-size: 13px;
     cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
 }
 
 .inscricaoRemover:hover {
-    text-decoration: underline;
+    color: #7f1d1d;
 }
 
 /* Erros */
 .inscricaoErro {
     font-size: 13px;
+    font-weight: 500;
     color: #b91c1c;
 }
 
@@ -273,27 +352,29 @@
 /* Rodapé */
 .inscricaoRodape {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-top: 32px;
+    margin-top: 28px;
 }
 
 .inscricaoAtencao {
-    font-size: 12px;
+    font-size: 13px;
     color: #475569;
+    margin: 0;
 }
 
 .inscricaoBtnSubmeter {
-    padding: 12px 40px;
+    padding: 12px 36px;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: #0f172a;
     color: #fff;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.15s;
+    white-space: nowrap;
 }
 
 .inscricaoBtnSubmeter:hover:not(:disabled) {
@@ -305,26 +386,62 @@
     cursor: not-allowed;
 }
 
+
+
+/* Tablet */
+@media (max-width: 820px) {
+    .inscricaoCard {
+        padding: 22px 20px;
+    }
+
+    .inscricaoOrganizador {
+        border-left: none;
+        padding-left: 0;
+        white-space: normal;
+    }
+}
+
+/* Mobile */
 @media (max-width: 640px) {
     .inscricaoPagina {
-        padding: 20px 14px 40px;
+        padding: 18px 12px 40px;
+        gap: 14px;
     }
 
     .inscricaoCard {
-        padding: 18px 16px;
+        padding: 18px 14px;
+        border-radius: 12px;
     }
 
-    .inscricaoCampoTelefone {
-        flex: 1 1 100%;
+    .inscricaoDados {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 16px;
+    }
+
+    .inscricaoCampoCheio,
+    .inscricaoCampoMeio {
+        grid-column: 1 / -1;
+    }
+
+    .inscricaoSubtitulo {
+        font-size: 14px;
+    }
+
+    .inscricaoObraFixa,
+    .inscricaoObraExtra {
+        padding: 14px;
     }
 
     .campoObra {
-        min-height: 280px;
+        min-height: 260px;
+        padding: 12px;
     }
 
     .inscricaoRodape {
         flex-direction: column;
         align-items: stretch;
+        margin-top: 22px;
     }
 
     .inscricaoBtnSubmeter {

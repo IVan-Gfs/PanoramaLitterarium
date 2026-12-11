@@ -6,9 +6,9 @@ import { MensagemSistema } from "src/commons/mensagem/mensagem.sistema";
 import { Result } from "src/commons/mensagem/mensagem";
 import { InscricaoServiceSubmit } from "../services/inscricao.service.submit";
 import { SubmissaoCreateDto } from "../dto/request/submissao.create.dto";
-import { SubmissaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { INSCRICAO } from "../constants/inscricao.constants";
 import { obterParticipanteId } from "../inscricao.rules";
+import { SubmissaoInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Controller(ROTA.CONCURSO.BASE)
 export class InscricaoControllerSubmit {
@@ -22,7 +22,7 @@ export class InscricaoControllerSubmit {
         @Param('inscricaoId', ParseIntPipe) inscricaoId: number,
         @Req() res: requestWithUser,
         @Body() submissaoRequest: SubmissaoCreateDto
-    ): Promise<Result<SubmissaoResponseDTO>> {
+    ): Promise<Result<SubmissaoInscricaoResponseDTO>> {
 
         const participanteId = obterParticipanteId(res.user);
 

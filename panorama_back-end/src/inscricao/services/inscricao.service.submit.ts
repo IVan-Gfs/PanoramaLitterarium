@@ -2,9 +2,9 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { InscricaoStatus, Prisma } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 import { SubmissaoCreateDto } from "../dto/request/submissao.create.dto";
-import { SubmissaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { InscricaoMapper } from "../mapper/inscricao.mapper";
 import { validarConcursoAberto } from "../inscricao.rules";
+import { SubmissaoInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Injectable()
 export class InscricaoServiceSubmit {
@@ -15,7 +15,7 @@ export class InscricaoServiceSubmit {
         inscricaoId: number,
         participanteId: bigint,
         submissaoRequest: SubmissaoCreateDto
-    ): Promise<SubmissaoResponseDTO> {
+    ): Promise<SubmissaoInscricaoResponseDTO> {
 
         const categoriaId = BigInt(submissaoRequest.categoriaId);
 
@@ -64,14 +64,13 @@ export class InscricaoServiceSubmit {
                         participanteId,
                     },
                 });
-
                 return tx.submissao.create({
                     data: { obraId: obra.id, inscricaoId: inscricao.id, categoriaId },
                     include: { obra: true, categoria: true },
                 });
             });
 
-            return InscricaoMapper.toDTO(SubmissaoResponseDTO, submissao);
+            return InscricaoMapper.toDTO(SubmissaoInscricaoResponseDTO, submissao);
 
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

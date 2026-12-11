@@ -6,7 +6,13 @@ export const sidebarMenuConfig: MenuItem[] = [
     label: 'Visão geral',
     path: '/portal/visao-geral',
     icon: 'home',
-    allowedRoles: ['ADMIN', 'ORGANIZADOR', 'PARTICIPANTE', 'JURADO'],
+    allowedRoles: ['ADMIN', 'ORGANIZADOR','JURADO'],
+  },
+  {
+    label: 'Inicio',
+    path: '/portal/visao-geral-autor',
+    icon: 'home',
+    allowedRoles: ['PARTICIPANTE'],
   },
   {
     label: 'Concursos',

@@ -29,10 +29,14 @@ export class AuthService {
             include: { role: true },
         });
 
-        const usuarioPerfil = await this.prisma.perfil.findFirst({
-            where: { usuarioId: usuario.id }
+        const perfil = await this.prisma.perfil.findFirst({
+            where: { usuarioId: usuario.id },
+            include: { 
+                participante: true,
+                organizacao: true,
+                jurado: true,
+            }
         })
-
         return {
             accessToken,
             user: {
@@ -40,7 +44,7 @@ export class AuthService {
                 role: usuarioRole?.role.role === 'ORGANIZACAO'
                     ? 'ORGANIZADOR'
                     : usuarioRole?.role.role,
-                perfil: usuarioPerfil
+                perfil: { ...perfil },
             },
         };
     }
