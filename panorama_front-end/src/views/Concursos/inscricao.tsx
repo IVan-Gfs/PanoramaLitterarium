@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CircleX, FileCheck } from 'lucide-react';
 import { apiGetConcursoById } from '../../services/entities/concurso/api/api.concurso';
 import {
     apiGetMinhaInscricao,
     apiPostInscricao,
-    apiPostSubmissao,
 } from '../../services/entities/inscricao/api/api.inscricao';
 import type { InscricaoResponse } from '../../services/entities/inscricao/type/Inscricao';
+import type { Perfil } from '../../services/entities/usuario/type/Usuario';
 import { useAuth } from '../../contexts/AuthContext';
 import setaVoltar from '../../../public/imgs/arrow-back.png';
 import '../../assets/css/inscricaoConcurso.css';
 
 interface ObraForm {
+    uid: string;
     categoriaId: number | null;
+    titulo: string;
     texto: string;
 }
 
@@ -22,18 +25,27 @@ interface CategoriaOpcao {
 }
 
 interface ErrosInscricao {
+    nome?: string;
+    cpf?: string;
     telefone?: string;
     obra?: string;
     geral?: string;
 }
 
-const OBRA_VAZIA: ObraForm = { categoriaId: null, texto: "" };
+function criarObraVazia(categoriaId: number | null = null): ObraForm {
+    return {
+        uid: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        categoriaId,
+        titulo: "",
+        texto: "",
+    };
+}
 
 function apenasDigitos(valor: string): string {
     return valor.replace(/\D/g, "");
 }
 
-// (XX) XXXXX-XXXX  ou  (XX) XXXX-XXXX
+// (XX) XXXXX-XXXX ou (XX) XXXX-XXXX
 function mascararTelefone(valor: string): string {
     const d = apenasDigitos(valor).slice(0, 11);
     if (d.length === 0) return "";
@@ -41,6 +53,15 @@ function mascararTelefone(valor: string): string {
     if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
     if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
     return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+// 000.000.000-00
+function mascararCpf(valor: string): string {
+    const d = apenasDigitos(valor).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+    if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+    return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
 }
 
 function formatarMoeda(valor: number): string {
@@ -60,7 +81,6 @@ function categoriasDaInscricao(inscricao: InscricaoResponse | null): number[] {
 }
 
 export default function InscricaoConcurso() {
-
     const [searchParams] = useSearchParams();
     const id = Number(searchParams.get("id"));
 
@@ -74,69 +94,139 @@ export default function InscricaoConcurso() {
     const [erroCarregar, setErroCarregar] = useState<string | null>(null);
 
     const [telefone, setTelefone] = useState("");
-    const [obras, setObras] = useState<ObraForm[]>([{ ...OBRA_VAZIA }]);
+    const [nome, setNome] = useState("");
+    const [cpf, setCpf] = useState("");
+    const [pseudonimo, setPseudonimo] = useState("");
+    const email = user?.email ?? "";
+
+    const [obras, setObras] = useState<ObraForm[]>([criarObraVazia()]);
     const [erros, setErros] = useState<ErrosInscricao>({});
     const [enviando, setEnviando] = useState(false);
     const [concluido, setConcluido] = useState(false);
 
-    // Ajustar conforme o tipo Perfil: o pseudônimo fica em perfil.participante.pseudonimo (Prisma)
-    const perfil = user?.perfil as any;
-    const pseudonimo: string = perfil?.participante?.pseudonimo ?? perfil?.nome ?? "";
-
-    // A autenticação é por cookie: se a sessão expirou a API responde 401 e o login salvo no navegador fica inválido
-    const tratarSessaoExpirada = async (error: any): Promise<boolean> => {
-        if (error?.response?.status === 401) {
-            await logout();
-            navigate("/user/login", { state: { from: location }, replace: true });
-            return true;
-        }
-        return false;
-    };
+    const perfil = user?.perfil as Perfil | undefined;
 
     useEffect(() => {
-        if (user?.role !== 'PARTICIPANTE') {
+        const participante = perfil?.participante;
+
+        setNome((prev) => prev || perfil?.nome || "");
+        setCpf((prev) => (prev ? mascararCpf(prev) : mascararCpf(perfil?.cpf ?? "")));
+        setTelefone((prev) => prev || mascararTelefone(perfil?.tel ?? ""));
+        setPseudonimo((prev) => prev || participante?.pseudonimo || "");
+    }, [
+        perfil?.nome,
+        perfil?.cpf,
+        perfil?.tel,
+        perfil?.participante?.pseudonimo,
+    ]);
+
+    // A autenticação é por cookie: se a sessão expirou a API responde 401 e o login salvo no navegador fica inválido
+    const tratarSessaoExpirada = useCallback(
+        async (error: any): Promise<boolean> => {
+            if (error?.response?.status === 401) {
+                await logout();
+                navigate("/user/login", { state: { from: location }, replace: true });
+                return true;
+            }
+            return false;
+        },
+        [logout, navigate, location]
+    );
+
+    useEffect(() => {
+        if (user?.role !== "PARTICIPANTE") {
             setCarregando(false);
             return;
         }
 
-        if (!id) {
+        if (!Number.isFinite(id) || id <= 0) {
             setErroCarregar("Concurso não encontrado.");
             setCarregando(false);
             return;
         }
 
+        let ativo = true;
+
         const carregar = async () => {
+            setCarregando(true);
+            setErroCarregar(null);
+
             try {
                 const [respConcurso, respInscricao] = await Promise.all([
                     apiGetConcursoById(id),
                     apiGetMinhaInscricao(id),
                 ]);
 
-                const dadosConcurso = respConcurso.data.dados;
-                const minha: InscricaoResponse | null = respInscricao.data.dados ?? null;
+                if (!ativo) return;
+
+                const dadosConcurso = respConcurso?.data?.dados ?? null;
+                const rawInscricao = respInscricao?.data?.dados ?? null;
+
+                const inscricaoAtual: InscricaoResponse | null =
+                    rawInscricao && typeof rawInscricao === "object" && "inscricao" in rawInscricao
+                        ? (rawInscricao.inscricao ?? null)
+                        : rawInscricao;
+
+                const participanteAtual =
+                    rawInscricao && typeof rawInscricao === "object" && "participante" in rawInscricao
+                        ? rawInscricao.participante
+                        : inscricaoAtual?.participante;
+
+                const perfilParticipante = (participanteAtual as any)?.perfil;
 
                 setConcurso(dadosConcurso);
-                setInscricao(minha);
+                setInscricao(inscricaoAtual);
 
-                if (minha?.telefoneContato) {
-                    setTelefone(mascararTelefone(minha.telefoneContato));
+                if (perfilParticipante?.nome || participanteAtual?.nome) {
+                    setNome(perfilParticipante?.nome ?? participanteAtual?.nome ?? "");
+                }
+                if (perfilParticipante?.cpf || participanteAtual?.cpf) {
+                    setCpf(mascararCpf(perfilParticipante?.cpf ?? participanteAtual?.cpf ?? ""));
+                }
+                if (participanteAtual?.pseudonimo) {
+                    setPseudonimo(participanteAtual.pseudonimo);
                 }
 
-                // Com uma única categoria não há o que escolher: já vem selecionada
-                const cats = dadosConcurso?.categorias ?? [];
-                if (cats.length === 1 && !categoriasDaInscricao(minha).includes(Number(cats[0].id))) {
-                    setObras([{ categoriaId: Number(cats[0].id), texto: "" }]);
+                if (inscricaoAtual?.telefoneContato) {
+                    setTelefone(mascararTelefone(inscricaoAtual.telefoneContato));
+                } else if (perfilParticipante?.tel) {
+                    setTelefone(mascararTelefone(perfilParticipante.tel));
+                }
+
+                const cats: CategoriaOpcao[] = (dadosConcurso?.categorias ?? []).map((c: any) => ({
+                    id: Number(c.id),
+                    nome: c.nome,
+                }));
+
+                const enviadasIds = categoriasDaInscricao(inscricaoAtual);
+                const categoriasLivres = cats.filter((c) => !enviadasIds.includes(c.id));
+
+                if (cats.length === 1 && categoriasLivres.length === 1) {
+                    setObras([criarObraVazia(categoriasLivres[0].id)]);
+                } else if (categoriasLivres.length > 0) {
+                    setObras((prev) =>
+                        prev.map((obra, idx) =>
+                            idx === 0 && (obra.categoriaId === null || enviadasIds.includes(obra.categoriaId))
+                                ? { ...obra, categoriaId: categoriasLivres[0].id }
+                                : obra
+                        )
+                    );
                 }
             } catch (error: any) {
+                if (!ativo) return;
                 if (await tratarSessaoExpirada(error)) return;
                 setErroCarregar("Não foi possível carregar o concurso.");
             } finally {
-                setCarregando(false);
+                if (ativo) setCarregando(false);
             }
         };
 
         carregar();
-    }, [id, user?.role]);
+
+        return () => {
+            ativo = false;
+        };
+    }, [id, user?.role, tratarSessaoExpirada]);
 
     const categorias: CategoriaOpcao[] = (concurso?.categorias ?? []).map((c: any) => ({
         id: Number(c.id),
@@ -144,15 +234,15 @@ export default function InscricaoConcurso() {
     }));
 
     const categoriasEnviadas = categoriasDaInscricao(inscricao);
-    const todasEnviadas = categorias.length > 0 && categorias.every((c) => categoriasEnviadas.includes(c.id));
+    const todasEnviadas =
+        categorias.length > 0 && categorias.every((c) => categoriasEnviadas.includes(c.id));
 
     const taxa = Number(concurso?.taxaInscricao ?? 0);
     const concursoPago = taxa > 0;
 
-    const prazoEncerrado = concurso?.prazoInscricao && new Date(concurso.prazoInscricao) < new Date();
-    const inscricoesAbertas = concurso?.status === 'PUBLICADO' && !prazoEncerrado;
-
-    const telefoneTravado = !!inscricao && inscricao.status !== 'CANCELADA' && !!inscricao.telefoneContato;
+    const prazoEncerrado =
+        concurso?.prazoInscricao && new Date(concurso.prazoInscricao) < new Date();
+    const inscricoesAbertas = concurso?.status === "PUBLICADO" && !prazoEncerrado;
 
     // Categoria já enviada anteriormente ou escolhida em outra obra desta tela
     const categoriaIndisponivel = (categoriaId: number, indiceAtual: number) =>
@@ -163,89 +253,106 @@ export default function InscricaoConcurso() {
         categoriasEnviadas.includes(categoriaId) || obras.some((o) => o.categoriaId === categoriaId);
 
     const classeChip = (selecionada: boolean, indisponivel: boolean) =>
-        `inscricaoChip ${selecionada ? "inscricaoChipSelecionado" : ""} ${indisponivel && !selecionada ? "inscricaoChipUsado" : ""}`;
+        `inscricaoChip ${selecionada ? "inscricaoChipSelecionado" : ""} ${
+            indisponivel && !selecionada ? "inscricaoChipUsado" : ""
+        }`;
 
     const atualizarTexto = (indice: number, texto: string) =>
         setObras((prev) => prev.map((o, i) => (i === indice ? { ...o, texto } : o)));
 
-    const selecionarCategoriaPrincipal = (categoriaId: number) =>
-        setObras((prev) => prev.map((o, i) => (i === 0 ? { ...o, categoriaId } : o)));
+    const atualizarTitulo = (indice: number, titulo: string) =>
+        setObras((prev) => prev.map((o, i) => (i === indice ? { ...o, titulo } : o)));
+
+    const selecionarCategoria = (indice: number, categoriaId: number) =>
+        setObras((prev) =>
+            prev.map((o, i) => (i === indice ? { ...o, categoriaId } : o))
+        );
 
     const adicionarObra = (categoriaId: number) =>
-        setObras((prev) => [...prev, { categoriaId, texto: "" }]);
+        setObras((prev) => [...prev, criarObraVazia(categoriaId)]);
 
     const removerObra = (indice: number) =>
         setObras((prev) => prev.filter((_, i) => i !== indice));
-
-    // Após uma falha parcial, recarrega a inscrição e tira da tela as obras que já foram gravadas
-    const sincronizarInscricao = async () => {
-        try {
-            const resp = await apiGetMinhaInscricao(id);
-            const minha: InscricaoResponse | null = resp.data.dados ?? null;
-            const enviadas = categoriasDaInscricao(minha);
-
-            setInscricao(minha);
-            setObras((prev) => {
-                const restantes = prev.filter((o) => o.categoriaId === null || !enviadas.includes(o.categoriaId));
-                return restantes.length > 0 ? restantes : [{ ...OBRA_VAZIA }];
-            });
-        } catch {
-            // mantém o estado atual
-        }
-    };
 
     const submeter = async () => {
         const novosErros: ErrosInscricao = {};
 
         const telefoneDigitos = apenasDigitos(telefone);
-        if (telefoneDigitos.length < 10) {
+        const cpfDigitos = apenasDigitos(cpf);
+
+        if (!nome.trim()) {
+            novosErros.nome = "Informe seu nome completo.";
+        }
+
+        if (cpfDigitos.length !== 11) {
+            novosErros.cpf = "Informe um CPF válido com 11 dígitos.";
+        }
+
+        if (telefoneDigitos.length < 10 || telefoneDigitos.length > 11) {
             novosErros.telefone = "Informe um telefone válido, com DDD.";
         }
 
-        // Somente obras com texto são submetidas
-        const obrasPreenchidas = obras.filter((o) => o.texto.trim() !== "");
-        if (obrasPreenchidas.length === 0) {
-            novosErros.obra = "Preencha o texto de ao menos uma obra para submeter.";
-        } else if (obrasPreenchidas.some((o) => o.categoriaId === null)) {
+        // Considera obras com qualquer conteúdo iniciado (título ou texto)
+        const obrasIniciadas = obras.filter(
+            (obra) => obra.titulo.trim() !== "" || obra.texto.trim() !== ""
+        );
+
+        if (obrasIniciadas.length === 0) {
+            novosErros.obra = "Preencha o título e o texto de ao menos uma obra.";
+        } else if (obrasIniciadas.some((obra) => obra.categoriaId === null)) {
             novosErros.obra = "Selecione a categoria da obra.";
+        } else if (
+            obrasIniciadas.some(
+                (obra) => obra.titulo.trim() === "" || obra.texto.trim() === ""
+            )
+        ) {
+            novosErros.obra = "Preencha tanto o título quanto o texto de cada obra enviada.";
         }
 
         setErros(novosErros);
+
         if (Object.keys(novosErros).length > 0) return;
 
         setEnviando(true);
+
         try {
-            let inscricaoId = inscricao?.id;
-
-            if (!inscricaoId || inscricao?.status === 'CANCELADA') {
-                const resp = await apiPostInscricao(id, telefoneDigitos);
-                inscricaoId = resp.data.dados.id;
-            }
-
-            for (const obra of obrasPreenchidas) {
-                await apiPostSubmissao(inscricaoId as string, {
+            const payload = {
+                nome: nome.trim(),
+                cpf: cpfDigitos,
+                telefoneContato: telefoneDigitos,
+                pseudonimo: pseudonimo.trim(),
+                obras: obrasIniciadas.map((obra) => ({
+                    titulo: obra.titulo.trim(),
                     texto: obra.texto.trim(),
                     categoriaId: obra.categoriaId as number,
-                });
-            }
+                })),
+            };
 
+            await apiPostInscricao(id, payload);
             setConcluido(true);
         } catch (error: any) {
             if (await tratarSessaoExpirada(error)) return;
-            await sincronizarInscricao();
-            setErros({ geral: extrairMensagem(error) });
+
+            setErros({
+                geral: extrairMensagem(error),
+            });
         } finally {
             setEnviando(false);
         }
     };
 
     const botaoVoltar = (
-        <button type="button" className="inscricaoVoltar" onClick={() => {
-            if (location.key !== "default") {navigate(-1);
-            } else {
-                navigate("/portal/concursos");
-            }
-        }}>
+        <button
+            type="button"
+            className="inscricaoVoltar"
+            onClick={() => {
+                if (location.key !== "default") {
+                    navigate(-1);
+                } else {
+                    navigate("/portal/concursos");
+                }
+            }}
+        >
             <img src={setaVoltar} alt="" className="inscricaoIconeVoltar" />
             <span>Voltar para concursos</span>
         </button>
@@ -271,12 +378,18 @@ export default function InscricaoConcurso() {
 
     if (carregando) return renderAviso("Carregando...", "");
 
-    if (user?.role !== 'PARTICIPANTE') {
-        return renderAviso("Inscrição indisponível", "Apenas contas de participante podem se inscrever em concursos.");
+    if (user?.role !== "PARTICIPANTE") {
+        return renderAviso(
+            "Inscrição indisponível",
+            "Apenas contas de participante podem se inscrever em concursos."
+        );
     }
 
     if (erroCarregar || !concurso) {
-        return renderAviso("Concurso não encontrado", erroCarregar ?? "Não foi possível carregar o concurso.");
+        return renderAviso(
+            "Concurso não encontrado",
+            erroCarregar ?? "Não foi possível carregar o concurso."
+        );
     }
 
     if (concluido) {
@@ -284,11 +397,17 @@ export default function InscricaoConcurso() {
             <div className="inscricaoPagina">
                 <section className="inscricaoCard">
                     <h1 className="inscricaoTitulo">Inscrição realizada com sucesso!</h1>
-                    <p className="inscricaoTextoAviso">Suas obras foram submetidas ao concurso {concurso.titulo}.</p>
+                    <p className="inscricaoTextoAviso">
+                        Suas obras foram submetidas ao concurso {concurso.titulo}.
+                    </p>
                     {avisoPagamento}
                     <div className="inscricaoRodape">
                         <span />
-                        <button type="button" className="inscricaoBtnSubmeter" onClick={() => navigate("/concursos")}>
+                        <button
+                            type="button"
+                            className="inscricaoBtnSubmeter"
+                            onClick={() => navigate("/concursos")}
+                        >
                             Ver concursos
                         </button>
                     </div>
@@ -298,20 +417,40 @@ export default function InscricaoConcurso() {
     }
 
     if (concurso.linkInscricao) {
-        return renderAviso("Inscrição externa", "As inscrições deste concurso são feitas pelo link informado na página do concurso.");
+        return renderAviso(
+            "Inscrição externa",
+            "As inscrições deste concurso são feitas pelo link informado na página do concurso."
+        );
     }
 
     if (!inscricoesAbertas) {
-        return renderAviso("Inscrições encerradas", "Este concurso não está recebendo inscrições.");
+        return renderAviso(
+            "Inscrições encerradas",
+            "Este concurso não está recebendo inscrições."
+        );
     }
 
     if (todasEnviadas) {
-        return renderAviso("Obras já enviadas", "Você já enviou uma obra em todas as categorias deste concurso.");
+
+        const renderAviso = (titulo: string, texto: string) => (
+            <div className="inscricaoPagina">
+                {botaoVoltar}
+                <section className="inscricaoCard inscricaoCardAviso">
+                    <span><FileCheck size={40}/></span>
+                    <h1 className="inscricaoTituloAviso">{titulo} </h1>
+                    <p className="inscricaoTextoAviso">{texto}</p>
+                </section>
+            </div>
+        );
+
+        return renderAviso(
+            "Obras já enviadas!",
+            "Você já enviou uma obra em todas as categorias deste concurso."
+        );
     }
 
     return (
         <div className="inscricaoPagina">
-
             {botaoVoltar}
 
             <section className="inscricaoCard">
@@ -321,28 +460,83 @@ export default function InscricaoConcurso() {
                         Organizador: <strong>{concurso.organizacao?.nomeFantasia}</strong>
                     </span>
                 </div>
-                <p className="inscricaoSubtitulo">Confirme seus dados antes da submissão ao concurso</p>
+                <p className="inscricaoSubtitulo">Confira seus dados antes de continuar</p>
 
                 <div className="inscricaoDados">
-                    <label className="inscricaoCampo inscricaoCampoPseudonimo">
-                        <span className="inscricaoLabel">Pseudônimo:</span>
-                        <input className="inscricaoInput" value={pseudonimo} readOnly />
+                    <label className="inscricaoCampo inscricaoCampoCheio">
+                        <span className="inscricaoLabel">
+                            <span className="inscricaoObrigatorio">*</span>
+                            Nome completo:
+                        </span>
+
+                        <input
+                            type="text"
+                            className="inscricaoInput"
+                            value={nome}
+                            onChange={(e) => setNome(e.target.value)}
+                            placeholder="Seu nome completo"
+                        />
+                        {erros.nome && <span className="inscricaoErro">{erros.nome}</span>}
                     </label>
 
-                    <label className="inscricaoCampo inscricaoCampoTelefone">
+                    <label className="inscricaoCampo inscricaoCampoMeio">
                         <span className="inscricaoLabel">
-                            <span className="inscricaoObrigatorio">*</span>Número de telefone para contato:
+                            <span className="inscricaoObrigatorio">*</span>
+                            CPF:
                         </span>
+
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            className="inscricaoInput"
+                            value={cpf}
+                            onChange={(e) => setCpf(mascararCpf(e.target.value))}
+                            placeholder="000.000.000-00"
+                        />
+                        {erros.cpf && <span className="inscricaoErro">{erros.cpf}</span>}
+                    </label>
+
+                    <label className="inscricaoCampo inscricaoCampoMeio">
+                        <span className="inscricaoLabel">
+                            <span className="inscricaoObrigatorio">*</span>
+                            Telefone:
+                        </span>
+
                         <input
                             type="tel"
                             inputMode="tel"
                             className="inscricaoInput"
                             placeholder="(XX) XXXXX-XXXX"
                             value={telefone}
-                            disabled={telefoneTravado}
                             onChange={(e) => setTelefone(mascararTelefone(e.target.value))}
                         />
-                        {erros.telefone && <span className="inscricaoErro">{erros.telefone}</span>}
+
+                        {erros.telefone && (
+                            <span className="inscricaoErro">{erros.telefone}</span>
+                        )}
+                    </label>
+
+                    <label className="inscricaoCampo inscricaoCampoCheio">
+                        <span className="inscricaoLabel">E-mail:</span>
+
+                        <input
+                            type="email"
+                            className="inscricaoInput"
+                            value={email}
+                            disabled
+                        />
+                    </label>
+
+                    <label className="inscricaoCampo inscricaoCampoCheio">
+                        <span className="inscricaoLabel">Pseudônimo:</span>
+
+                        <input
+                            type="text"
+                            className="inscricaoInput"
+                            value={pseudonimo}
+                            onChange={(e) => setPseudonimo(e.target.value)}
+                            placeholder="Seu pseudônimo literário"
+                        />
                     </label>
                 </div>
 
@@ -350,46 +544,83 @@ export default function InscricaoConcurso() {
             </section>
 
             <section className="inscricaoCard">
+                <div className="inscricaoObraFixa">
+                    <h2 className="inscricaoSecaoTitulo">Categoria:</h2>
+                    <div className="inscricaoChips">
+                        {categorias.map((cat) => {
+                            const selecionada = obras[0]?.categoriaId === cat.id;
+                            const indisponivel = categoriaIndisponivel(cat.id, 0);
+                            return (
+                                <button
+                                    key={cat.id}
+                                    type="button"
+                                    className={classeChip(selecionada, indisponivel)}
+                                    disabled={indisponivel}
+                                    aria-pressed={selecionada}
+                                    onClick={() => selecionarCategoria(0, cat.id)}
+                                >
+                                    {cat.nome}
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                <h2 className="inscricaoSecaoTitulo">Selecione a categoria para a obra</h2>
-                <div className="inscricaoChips">
-                    {categorias.map((cat) => {
-                        const selecionada = obras[0].categoriaId === cat.id;
-                        const indisponivel = categoriaIndisponivel(cat.id, 0);
-                        return (
-                            <button
-                                key={cat.id}
-                                type="button"
-                                className={classeChip(selecionada, indisponivel)}
-                                disabled={indisponivel}
-                                aria-pressed={selecionada}
-                                onClick={() => selecionarCategoriaPrincipal(cat.id)}
-                            >
-                                {cat.nome}
-                            </button>
-                        );
-                    })}
+                    <input
+                        type="text"
+                        className="inscricaoInput inscricaoInputTituloObra"
+                        placeholder="Título"
+                        value={obras[0]?.titulo ?? ""}
+                        onChange={(e) => atualizarTitulo(0, e.target.value)}
+                    />
+                    <p className="inscricaoFonteInfo">Fonte: Times New Roman | Tamanho: 14</p>
+                    <textarea
+                        className="campoObra"
+                        value={obras[0]?.texto ?? ""}
+                        placeholder="Digite ou cole o texto da obra"
+                        onChange={(e) => atualizarTexto(0, e.target.value)}
+                    />
                 </div>
-
-                <p className="inscricaoFonteInfo">Fonte: Times New Roman | Tamanho: 14</p>
-                <textarea
-                    className="campoObra"
-                    value={obras[0].texto}
-                    placeholder="Digite ou cole o texto da sua obra"
-                    onChange={(e) => atualizarTexto(0, e.target.value)}
-                />
 
                 {obras.slice(1).map((obra, i) => {
                     const indice = i + 1;
-                    const cat = categorias.find((c) => c.id === obra.categoriaId);
                     return (
-                        <div key={obra.categoriaId} className="inscricaoObraExtra">
+                        <div key={obra.uid} className="inscricaoObraExtra">
                             <div className="inscricaoObraExtraTopo">
-                                <h3 className="inscricaoObraExtraTitulo">Obra em {cat?.nome}</h3>
-                                <button type="button" className="inscricaoRemover" onClick={() => removerObra(indice)}>
-                                    Remover
+                                <div className="inscricaoChips">
+                                    {categorias.map((cat) => {
+                                        const selecionada = obras[indice]?.categoriaId === cat.id;
+                                        const indisponivel = categoriaIndisponivel(cat.id, indice);
+                                        return (
+                                            <button
+                                                key={cat.id}
+                                                type="button"
+                                                className={classeChip(selecionada, indisponivel)}
+                                                disabled={indisponivel}
+                                                aria-pressed={selecionada}
+                                                onClick={() => selecionarCategoria(indice, cat.id)}
+                                            >
+                                                {cat.nome}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <button
+                                    type="button"
+                                    className="inscricaoRemover"
+                                    onClick={() => removerObra(indice)}
+                                >
+                                    <CircleX />
                                 </button>
                             </div>
+
+                            <input
+                                type="text"
+                                className="inscricaoInput inscricaoInputTituloObra"
+                                placeholder="Título"
+                                value={obra.titulo}
+                                onChange={(e) => atualizarTitulo(indice, e.target.value)}
+                            />
+                            <p className="inscricaoFonteInfo">Fonte: Times New Roman | Tamanho: 14</p>
                             <textarea
                                 className="campoObra"
                                 value={obra.texto}
@@ -403,7 +634,7 @@ export default function InscricaoConcurso() {
                 {categorias.length > 1 && (
                     <>
                         <h2 className="inscricaoSecaoTitulo inscricaoSecaoMais">
-                            Caso deseje submeter mais uma obra, selecione a categoria
+                            Adicionar outra obra:
                         </h2>
                         <div className="inscricaoChips">
                             {categorias.map((cat) => {
@@ -424,16 +655,30 @@ export default function InscricaoConcurso() {
                     </>
                 )}
 
-                {erros.obra && <div className="inscricaoErroBox" role="alert">{erros.obra}</div>}
-                {erros.geral && <div className="inscricaoErroBox" role="alert">{erros.geral}</div>}
+                {erros.obra && (
+                    <div className="inscricaoErroBox" role="alert">
+                        {erros.obra}
+                    </div>
+                )}
+                {erros.geral && (
+                    <div className="inscricaoErroBox" role="alert">
+                        {erros.geral}
+                    </div>
+                )}
 
                 <div className="inscricaoRodape">
-                    <p className="inscricaoAtencao">Atenção! Somente campos de obra preenchidos serão submetidos.</p>
-                    <button type="button" className="inscricaoBtnSubmeter" onClick={submeter} disabled={enviando}>
-                        {enviando ? "Enviando..." : "Submeter"}
+                    <p className="inscricaoAtencao">
+                        Somente obras com título e texto preenchidos serão enviadas.
+                    </p>
+                    <button
+                        type="button"
+                        className="inscricaoBtnSubmeter"
+                        onClick={submeter}
+                        disabled={enviando}
+                    >
+                        {enviando ? "Enviando..." : "Enviar inscrição"}
                     </button>
                 </div>
-
             </section>
         </div>
     );

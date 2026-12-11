@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
-import { InscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { InscricaoMapper } from "../mapper/inscricao.mapper";
+import { ParticipanteInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Injectable()
 export class InscricaoServiceFindAll {
 
     constructor(private readonly prismaService: PrismaService) {}
 
-    async findAllByParticipante(participanteId: bigint): Promise<InscricaoResponseDTO[]> {
+    async findAllByParticipante(participanteId: bigint): Promise<ParticipanteInscricaoResponseDTO[]> {
 
         const inscricoes = await this.prismaService.inscricao.findMany({
             where: { participanteId },
@@ -19,6 +19,6 @@ export class InscricaoServiceFindAll {
             },
         });
 
-        return InscricaoMapper.toDTOList(InscricaoResponseDTO, inscricoes);
+        return InscricaoMapper.toDTOList(ParticipanteInscricaoResponseDTO, inscricoes);
     }
 }

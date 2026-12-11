@@ -19,8 +19,8 @@ export interface Perfil {
   foto?: string;
   cpf?: string;
   tel?: string;
-  organizacao?: Organizacao;
   participante?: Participante;
+  organizacao?: Organizacao;
   jurado?: Jurado;
 }
 

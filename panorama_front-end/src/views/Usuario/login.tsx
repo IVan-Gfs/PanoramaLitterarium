@@ -51,6 +51,7 @@ export default function Login ( ){
             const response = await loginUsuario({ email, senha });
             localStorage.setItem("token", response.data.accessToken);
             login(response.data.user);
+            
             navigate(from ? `${from.pathname}${from.search ?? ""}` : "/portal/visao-geral");
         } catch (error: any) {
             console.error("Erro ao fazer login:", error);

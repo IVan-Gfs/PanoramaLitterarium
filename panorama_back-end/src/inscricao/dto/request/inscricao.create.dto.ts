@@ -1,9 +1,54 @@
-import { IsNotEmpty, IsString, Matches } from 'class-validator';
+
+import {
+    IsArray,
+    IsInt,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+    Min,
+    ValidateNested,
+} from "class-validator";
+import { Type } from "class-transformer";
+
+export class ObraInscricaoCreateDto {
+
+    @IsOptional()
+    @IsString()
+    titulo?: string;
+
+    @IsString()
+    @IsNotEmpty()
+    texto!: string;
+
+    @IsInt()
+    @Min(1)
+    categoriaId!: number;
+
+    @IsOptional()
+    @IsString()
+    tema?: string;
+}
 
 export class InscricaoCreateDto {
 
-  @IsNotEmpty({ message: 'O telefone de contato deve ser informado' })
-  @IsString()
-  @Matches(/^\d{10,11}$/, { message: 'Telefone inválido: informe DDD + número (10 ou 11 dígitos)' })
-  telefoneContato!: string;
+    @IsString()
+    @IsNotEmpty()
+    nome!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    cpf!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    telefoneContato!: string;
+
+    @IsOptional()
+    @IsString()
+    pseudonimo?: string;
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => ObraInscricaoCreateDto)
+    obras!: ObraInscricaoCreateDto[];
 }

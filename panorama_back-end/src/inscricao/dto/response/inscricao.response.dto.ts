@@ -1,15 +1,55 @@
 import { Expose, Transform, Type } from "class-transformer";
-import { ConcursoBaseReponseDTO } from "src/concursos/dto/response/consurso.base.dto";
-import { CategoriaResponseDTO } from "src/categoria/dto/categoria.response.dto";
 
-// Os tipos com "| null" evitam a conversão implícita antes do @Transform (mesmo padrão dos outros DTOs)
-const paraString = ({ value }: { value: any }) => value?.toString();
-const paraISO = ({ value }: { value: any }) => (value instanceof Date ? value.toISOString() : value);
+export class ParticipantePerfilResponseDTO {
 
-export class ObraResponseDTO {
     @Expose()
-    @Transform(paraString)
-    id!: string | null;
+    @Transform(({ value }) => value?.toString())
+    id!: string;
+
+    @Expose()
+    nome?: string | null;
+
+    @Expose()
+    cpf?: string | null;
+
+    @Expose()
+    tel?: string | null;
+
+    @Expose()
+    usuario?: {
+        email?: string;
+    };
+}
+
+export class ParticipanteDadosResponseDTO {
+
+    @Expose()
+    @Transform(({ value }) => value?.toString())
+    id!: string;
+
+    @Expose()
+    pseudonimo?: string | null;
+
+    @Expose()
+    @Type(() => ParticipantePerfilResponseDTO)
+    perfil?: ParticipantePerfilResponseDTO;
+}
+
+export class CategoriaSubmissaoResponseDTO {
+
+    @Expose()
+    @Transform(({ value }) => (value !== undefined && value !== null ? Number(value) : value))
+    id!: number;
+
+    @Expose()
+    nome?: string;
+}
+
+export class ObraSubmissaoResponseDTO {
+
+    @Expose()
+    @Transform(({ value }) => value?.toString())
+    id!: string;
 
     @Expose()
     titulo?: string | null;
@@ -21,67 +61,48 @@ export class ObraResponseDTO {
     texto?: string | null;
 }
 
-export class SubmissaoResponseDTO {
-    @Expose()
-    @Transform(paraString)
-    id!: string | null;
+export class SubmissaoInscricaoResponseDTO {
 
     @Expose()
-    status?: string | null;
+    @Transform(({ value }) => value?.toString())
+    id!: string;
 
     @Expose()
-    @Transform(paraISO)
-    createdAt?: string | null;
+    status?: string;
 
     @Expose()
-    @Type(() => ObraResponseDTO)
-    obra?: ObraResponseDTO;
+    @Type(() => CategoriaSubmissaoResponseDTO)
+    categoria?: CategoriaSubmissaoResponseDTO;
 
     @Expose()
-    @Type(() => CategoriaResponseDTO)
-    categoria?: CategoriaResponseDTO;
+    @Type(() => ObraSubmissaoResponseDTO)
+    obra?: ObraSubmissaoResponseDTO;
 }
 
-export class InscricaoConcursoDTO extends ConcursoBaseReponseDTO {
-    @Expose()
-    status?: string | null;
+export class ParticipanteInscricaoResponseDTO {
 
     @Expose()
-    @Transform(paraISO)
-    prazoInscricao?: string | null;
+    @Transform(({ value }) => value?.toString())
+    id!: string;
 
     @Expose()
-    @Transform(({ value }) => (value == null ? null : Number(value.toString())))
-    taxaInscricao?: number | null;
-}
-
-export class InscricaoResponseDTO {
-    @Expose()
-    @Transform(paraString)
-    id!: string | null;
+    @Transform(({ value }) => (value !== undefined && value !== null ? value.toString() : undefined))
+    concursoId?: string;
 
     @Expose()
-    @Transform(paraString)
-    concursoId?: string | null;
+    status!: string;
+
+    @Expose()
+    statusPagamento?: string;
 
     @Expose()
     telefoneContato?: string | null;
 
     @Expose()
-    status?: string | null;
+    @Type(() => ParticipanteDadosResponseDTO)
+    participante?: ParticipanteDadosResponseDTO;
 
     @Expose()
-    statusPagamento?: string | null;
-
-    @Expose()
-    @Transform(paraISO)
-    createdAt?: string | null;
-
-    @Expose()
-    @Type(() => InscricaoConcursoDTO)
-    concurso?: InscricaoConcursoDTO;
-
-    @Expose()
-    @Type(() => SubmissaoResponseDTO)
-    submissao?: SubmissaoResponseDTO[];
+    @Type(() => SubmissaoInscricaoResponseDTO)
+    submissao?: SubmissaoInscricaoResponseDTO[];
 }

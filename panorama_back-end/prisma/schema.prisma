@@ -1,4 +1,3 @@
-
 generator client {
   provider     = "prisma-client-js"
   moduleFormat = "cjs"
@@ -8,336 +7,336 @@ datasource db {
   provider = "mysql"
 }
 
-model AnaliseAvaliacao {
-  id            BigInt                 @id @default(autoincrement())
+model analiseavaliacao {
+  id            BigInt                  @id @default(autoincrement())
   anotacaoGeral String?
   fase          Int
-  status        AnaliseAvaliacaoStatus @default(PENDENTE)
+  status        analiseavaliacao_status @default(PENDENTE)
   submissaoId   BigInt
   bancaId       BigInt
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
-  banca         Banca                  @relation(fields: [bancaId], references: [id], map: "AnaliseAvaliacao_bancaId_fkey")
-  submissao     Submissao              @relation(fields: [submissaoId], references: [id], map: "AnaliseAvaliacao_submissaoId_fkey")
-  anotacao      Anotacao[]
-  nota          Nota[]
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime
+  banca         banca                   @relation(fields: [bancaId], references: [id], map: "AnaliseAvaliacao_bancaId_fkey")
+  submissao     submissao               @relation(fields: [submissaoId], references: [id], map: "AnaliseAvaliacao_submissaoId_fkey")
+  anotacao      anotacao[]
+  nota          nota[]
 
   @@unique([submissaoId, bancaId, fase], map: "AnaliseAvaliacao_submissaoId_bancaId_fase_key")
   @@index([bancaId], map: "AnaliseAvaliacao_bancaId_fkey")
 }
 
-model Anotacao {
+model anotacao {
   id               BigInt           @id @default(autoincrement())
   texto            String
   inicio           Int
   fim              Int
   analiseId        BigInt
   createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  analiseAvaliacao AnaliseAvaliacao @relation(fields: [analiseId], references: [id], map: "Anotacao_analiseId_fkey")
+  updatedAt        DateTime
+  analiseavaliacao analiseavaliacao @relation(fields: [analiseId], references: [id], map: "Anotacao_analiseId_fkey")
 
   @@index([analiseId], map: "Anotacao_analiseId_fkey")
 }
 
-model Banca {
+model banca {
   id               BigInt             @id @default(autoincrement())
   juradoId         BigInt
   concursoId       BigInt
   createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  analiseAvaliacao AnaliseAvaliacao[]
-  concurso         Concurso           @relation(fields: [concursoId], references: [id], map: "Banca_concursoId_fkey")
-  jurado           Jurado             @relation(fields: [juradoId], references: [id], map: "Banca_juradoId_fkey")
+  updatedAt        DateTime
+  analiseavaliacao analiseavaliacao[]
+  concurso         concurso           @relation(fields: [concursoId], references: [id], map: "Banca_concursoId_fkey")
+  jurado           jurado             @relation(fields: [juradoId], references: [id], map: "Banca_juradoId_fkey")
 
   @@unique([juradoId, concursoId], map: "Banca_juradoId_concursoId_key")
   @@index([concursoId], map: "Banca_concursoId_fkey")
 }
 
-model Categoria {
+model categoria {
   id                BigInt              @id @default(autoincrement())
   nome              String              @unique(map: "Categoria_nome_key")
   descricao         String?
   createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  updatedAt         DateTime
   imgCapaCategoria  String?
-  categoriaConcurso CategoriaConcurso[]
-  submissao         Submissao[]
+  categoriaconcurso categoriaconcurso[]
+  submissao         submissao[]
 }
 
-model CategoriaConcurso {
+model categoriaconcurso {
   id          BigInt    @id @default(autoincrement())
   concursoId  BigInt
   categoriaId BigInt
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  categoria   Categoria @relation(fields: [categoriaId], references: [id], map: "CategoriaConcurso_categoriaId_fkey")
-  concurso    Concurso  @relation(fields: [concursoId], references: [id])
+  updatedAt   DateTime
+  categoria   categoria @relation(fields: [categoriaId], references: [id], map: "CategoriaConcurso_categoriaId_fkey")
+  concurso    concurso  @relation(fields: [concursoId], references: [id], map: "CategoriaConcurso_concursoId_fkey")
 
   @@unique([concursoId, categoriaId], map: "CategoriaConcurso_concursoId_categoriaId_key")
   @@index([categoriaId], map: "CategoriaConcurso_categoriaId_fkey")
   @@index([concursoId], map: "CategoriaConcurso_concursoId_fkey")
 }
 
-model Concurso {
-  id                BigInt          @id @default(autoincrement())
-  titulo            String?
-  imgCapa           String?
-  generoLiterario   String?         @default("DIVERSOS")
-  qtdVencedores     Int?
-  taxaInscricao     Decimal?
-  tema              String?         @default("Livre")
-  municipio         String?
-  uf                String?         @db.Char(2)
-  premiacao         String?
-  prazoInscricao    DateTime?
-  limiteObras       Int?            @default(1)
-  restricao         String?         @default("Nenhuma restrição")
-  etapaAtual        Int?            @default(1)
-  linkEdital        String?
-  pdfEdital         String?
-  dataFinalizacao   DateTime?
-  gratuito          Boolean         @default(true)
-  premioEmDinheiro  Boolean         @default(false)
-  valorTotalPremios Decimal?        @db.Decimal(10, 2)
-  organizacaoId     BigInt
-  grupoCriterioId   BigInt?
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-  descricao         String?         @db.Text
-  limitesTexto      String?         @default("Sem limites")
-  linkInscricao     String?
-  custoSelecionados Decimal?        @db.Decimal(10, 2)
-  status            StatusConcurso? @default(RASCUNHO)
-  motivoCancelamento  String?       @db.Text
+model concurso {
+  id                 BigInt              @id @default(autoincrement())
+  titulo             String?
+  imgCapa            String?
+  generoLiterario    String?             @default("DIVERSOS")
+  qtdVencedores      Int?
+  taxaInscricao      Decimal?
+  tema               String?             @default("Livre")
+  municipio          String?
+  uf                 String?             @db.Char(2)
+  premiacao          String?
+  prazoInscricao     DateTime?
+  limiteObras        Int?                @default(1)
+  restricao          String?             @default("Nenhuma restrição")
+  etapaAtual         Int?                @default(1)
+  linkEdital         String?
+  pdfEdital          String?
+  dataFinalizacao    DateTime?
+  gratuito           Boolean             @default(true)
+  premioEmDinheiro   Boolean             @default(false)
+  valorTotalPremios  Decimal?            @db.Decimal(10, 2)
+  organizacaoId      BigInt
+  grupoCriterioId    BigInt?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime
+  descricao          String?             @db.Text
+  limitesTexto       String?             @default("Sem limites")
+  linkInscricao      String?
+  custoSelecionados  Decimal?            @db.Decimal(10, 2)
+  status             concurso_status?    @default(RASCUNHO)
+  motivoCancelamento String?             @db.Text
   triagemConcluidaEm DateTime?
-  banca             Banca[]
-  grupoCriterio     GrupoCriterio?  @relation(fields: [grupoCriterioId], references: [id], map: "Concurso_grupoCriterioId_fkey")
-  organizacao       Organizacao     @relation(fields: [organizacaoId], references: [id], map: "Concurso_organizacaoId_fkey")
-  inscricao         Inscricao[]
-  categoriaConcurso CategoriaConcurso[]
+  banca              banca[]
+  categoriaconcurso  categoriaconcurso[]
+  grupocriterio      grupocriterio?      @relation(fields: [grupoCriterioId], references: [id], map: "Concurso_grupoCriterioId_fkey")
+  organizacao        organizacao         @relation(fields: [organizacaoId], references: [id], map: "Concurso_organizacaoId_fkey")
+  inscricao          inscricao[]
 
   @@index([grupoCriterioId], map: "Concurso_grupoCriterioId_fkey")
   @@index([organizacaoId], map: "Concurso_organizacaoId_fkey")
 }
 
-model Criterio {
+model criterio {
   id              BigInt        @id @default(autoincrement())
   nome            String
   descricao       String?
   pontuacaoMax    Float?
   grupoCriterioId BigInt
   createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  grupoCriterio   GrupoCriterio @relation(fields: [grupoCriterioId], references: [id], map: "Criterio_grupoCriterioId_fkey")
-  nota            Nota[]
+  updatedAt       DateTime
+  grupocriterio   grupocriterio @relation(fields: [grupoCriterioId], references: [id], map: "Criterio_grupoCriterioId_fkey")
+  nota            nota[]
 
   @@index([grupoCriterioId], map: "Criterio_grupoCriterioId_fkey")
 }
 
-model GrupoCriterio {
+model grupocriterio {
   id            BigInt      @id @default(autoincrement())
   nome          String?
   organizacaoId BigInt
   createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  concurso      Concurso[]
-  criterio      Criterio[]
-  organizacao   Organizacao @relation(fields: [organizacaoId], references: [id], map: "GrupoCriterio_organizacaoId_fkey")
+  updatedAt     DateTime
+  concurso      concurso[]
+  criterio      criterio[]
+  organizacao   organizacao @relation(fields: [organizacaoId], references: [id], map: "GrupoCriterio_organizacaoId_fkey")
 
   @@index([organizacaoId], map: "GrupoCriterio_organizacaoId_fkey")
 }
 
-model Inscricao {
-  id              BigInt                   @id @default(autoincrement())
+model inscricao {
+  id              BigInt                    @id @default(autoincrement())
   concursoId      BigInt
   participanteId  BigInt
-  status          InscricaoStatus          @default(CONFIRMADA)
-  statusPagamento InscricaoStatusPagamento @default(ISENTO)
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
-  concurso        Concurso                 @relation(fields: [concursoId], references: [id], map: "Inscricao_concursoId_fkey")
-  participante    Participante             @relation(fields: [participanteId], references: [id], map: "Inscricao_participanteId_fkey")
-  submissao       Submissao[]
+  status          inscricao_status          @default(CONFIRMADA)
+  statusPagamento inscricao_statusPagamento @default(ISENTO)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime
   telefoneContato String?
+  concurso        concurso                  @relation(fields: [concursoId], references: [id], map: "Inscricao_concursoId_fkey")
+  participante    participante              @relation(fields: [participanteId], references: [id], map: "Inscricao_participanteId_fkey")
+  submissao       submissao[]
 
   @@unique([concursoId, participanteId], map: "Inscricao_concursoId_participanteId_key")
   @@index([participanteId], map: "Inscricao_participanteId_fkey")
 }
 
-model Jurado {
+model jurado {
   id        BigInt   @id @default(autoincrement())
   profissao String?
   formacao  String?
   biografia String?
   perfilId  BigInt   @unique(map: "Jurado_perfilId_key")
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  banca     Banca[]
-  perfil    Perfil   @relation(fields: [perfilId], references: [id], map: "Jurado_perfilId_fkey")
+  updatedAt DateTime
+  banca     banca[]
+  perfil    perfil   @relation(fields: [perfilId], references: [id], map: "Jurado_perfilId_fkey")
 }
 
-model Nota {
+model nota {
   id               BigInt           @id @default(autoincrement())
   justificativa    String?
   valor            Decimal          @db.Decimal(5, 2)
   analiseId        BigInt
   criterioId       BigInt
   createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  analiseAvaliacao AnaliseAvaliacao @relation(fields: [analiseId], references: [id], map: "Nota_analiseId_fkey")
-  criterio         Criterio         @relation(fields: [criterioId], references: [id], map: "Nota_criterioId_fkey")
+  updatedAt        DateTime
+  analiseavaliacao analiseavaliacao @relation(fields: [analiseId], references: [id], map: "Nota_analiseId_fkey")
+  criterio         criterio         @relation(fields: [criterioId], references: [id], map: "Nota_criterioId_fkey")
 
   @@unique([analiseId, criterioId], map: "Nota_analiseId_criterioId_key")
   @@index([criterioId], map: "Nota_criterioId_fkey")
 }
 
-model Obra {
-  id             BigInt         @id @default(autoincrement())
+model obra {
+  id             BigInt        @id @default(autoincrement())
   titulo         String?
   tema           String?
-  texto          String?        @db.Text
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  texto          String?       @db.Text
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime
   participanteId BigInt?
-  participante   Participante?  @relation(fields: [participanteId], references: [id], map: "Obra_participanteId_fkey")
-  submissao      Submissao[]
+  participante   participante? @relation(fields: [participanteId], references: [id], map: "Obra_participanteId_fkey")
+  submissao      submissao[]
 
   @@index([participanteId], map: "Obra_participanteId_fkey")
 }
 
-model Organizacao {
-  id            BigInt      @id @default(autoincrement())
+model organizacao {
+  id            BigInt                  @id @default(autoincrement())
   nomeFantasia  String?
   razaoSocial   String?
-  cnpj          String?     @unique(map: "Perfil_cpf_key")
+  cnpj          String?                 @unique(map: "Perfil_cpf_key")
   tipo          String?
-  tipoPessoa    TipoPessoa?
+  tipoPessoa    organizacao_tipoPessoa?
   cep           BigInt?
   endereco      String?
   municipio     String?
-  uf            String?     @db.Char(2)
-  perfilId      BigInt      @unique(map: "Organizacao_perfilId_key")
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  concurso      Concurso[]
-  grupoCriterio GrupoCriterio[]
-  perfil        Perfil      @relation(fields: [perfilId], references: [id], map: "Organizacao_perfilId_fkey")
+  uf            String?                 @db.Char(2)
+  perfilId      BigInt                  @unique(map: "Organizacao_perfilId_key")
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime
+  concurso      concurso[]
+  grupocriterio grupocriterio[]
+  perfil        perfil                  @relation(fields: [perfilId], references: [id], map: "Organizacao_perfilId_fkey")
 }
 
-model Participante {
-  id         BigInt   @id @default(autoincrement())
+model participante {
+  id         BigInt      @id @default(autoincrement())
   pseudonimo String?
-  perfilId   BigInt   @unique(map: "Participante_perfilId_key")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  inscricao  Inscricao[]
-  obra       Obra[]
-  perfil     Perfil   @relation(fields: [perfilId], references: [id], map: "Participante_perfilId_fkey")
+  perfilId   BigInt      @unique(map: "Participante_perfilId_key")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime
+  inscricao  inscricao[]
+  obra       obra[]
+  perfil     perfil      @relation(fields: [perfilId], references: [id], map: "Participante_perfilId_fkey")
 }
 
-model Perfil {
+model perfil {
   id           BigInt        @id @default(autoincrement())
   nome         String
   foto         String?
   cpf          String?       @unique(map: "Perfil_cpf_key")
   tel          String?
   createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  usuarioId    BigInt        @unique
-  jurado       Jurado?
-  organizacao  Organizacao?
-  participante Participante?
-  usuario      Usuario       @relation(fields: [usuarioId], references: [id], map: "Perfil_usuarioId_fkey")
+  updatedAt    DateTime
+  usuarioId    BigInt        @unique(map: "Perfil_usuarioId_key")
+  jurado       jurado?
+  organizacao  organizacao?
+  participante participante?
+  usuario      usuario       @relation(fields: [usuarioId], references: [id], map: "Perfil_usuarioId_fkey")
 }
 
-model Role {
+model role {
   id          BigInt        @id @default(autoincrement())
-  role        RoleUsuario   @unique(map: "Role_role_key")
-  usuarioRole UsuarioRole[]
+  role        role_role     @unique(map: "Role_role_key")
+  usuariorole usuariorole[]
 }
 
-model Submissao {
-  id               BigInt             @id @default(autoincrement())
-  obraId           BigInt
-  inscricaoId      BigInt
-  categoriaId      BigInt
-  status           SubmissaoStatus    @default(PENDENTE)
-  notaFinal        Decimal?           @db.Decimal(5, 2)
-  motivoDesclassificacao String?   @db.Text 
+model submissao {
+  id                     BigInt             @id @default(autoincrement())
+  obraId                 BigInt
+  inscricaoId            BigInt
+  status                 submissao_status   @default(PENDENTE)
+  notaFinal              Decimal?           @db.Decimal(5, 2)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime
+  categoriaId            BigInt
+  motivoDesclassificacao String?            @db.Text
   triadoEm               DateTime?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  analiseAvaliacao AnaliseAvaliacao[]
-  categoria        Categoria          @relation(fields: [categoriaId], references: [id], map: "Submissao_categoriaId_fkey")
-  inscricao        Inscricao          @relation(fields: [inscricaoId], references: [id], map: "Submissao_inscricaoId_fkey")
-  obra             Obra               @relation(fields: [obraId], references: [id], map: "Submissao_obraId_fkey")
+  analiseavaliacao       analiseavaliacao[]
+  categoria              categoria          @relation(fields: [categoriaId], references: [id], map: "Submissao_categoriaId_fkey")
+  inscricao              inscricao          @relation(fields: [inscricaoId], references: [id], map: "Submissao_inscricaoId_fkey")
+  obra                   obra               @relation(fields: [obraId], references: [id], map: "Submissao_obraId_fkey")
 
-  @@unique([obraId, inscricaoId], map: "Submissao_obraId_inscricaoId_key")
   @@unique([inscricaoId, categoriaId], map: "Submissao_inscricaoId_categoriaId_key")
-  @@index([inscricaoId], map: "Submissao_inscricaoId_fkey")
+  @@unique([obraId, inscricaoId], map: "Submissao_obraId_inscricaoId_key")
   @@index([categoriaId], map: "Submissao_categoriaId_fkey")
+  @@index([inscricaoId], map: "Submissao_inscricaoId_fkey")
 }
 
-model Usuario {
-  id              BigInt       @id @default(autoincrement())
-  email           String       @unique(map: "Usuario_email_key")
+model usuario {
+  id              BigInt        @id @default(autoincrement())
+  email           String        @unique(map: "Usuario_email_key")
   senha           String
-  statusValidacao Boolean      @default(false)
-  recoveryToken   String?      @unique(map: "Usuario_recovery_token_key")
+  statusValidacao Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime
+  recoveryToken   String?       @unique(map: "Usuario_recovery_token_key")
   tokenExpires    DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  perfil          Perfil?
-  usuarioRole     UsuarioRole[]
+  perfil          perfil?
+  usuariorole     usuariorole[]
 }
 
-model UsuarioRole {
+model usuariorole {
   id        BigInt  @id @default(autoincrement())
   usuarioId BigInt
   roleId    BigInt
-  role      Role    @relation(fields: [roleId], references: [id], map: "UsuarioRole_roleId_fkey")
-  usuario   Usuario @relation(fields: [usuarioId], references: [id], map: "UsuarioRole_usuarioId_fkey")
+  role      role    @relation(fields: [roleId], references: [id], map: "UsuarioRole_roleId_fkey")
+  usuario   usuario @relation(fields: [usuarioId], references: [id], map: "UsuarioRole_usuarioId_fkey")
 
   @@unique([usuarioId, roleId], map: "UsuarioRole_usuarioId_roleId_key")
   @@index([roleId], map: "UsuarioRole_roleId_fkey")
 }
 
-enum RoleUsuario {
+enum role_role {
   ADMIN
   JURADO
   PARTICIPANTE
   ORGANIZACAO
 }
 
-enum AnaliseAvaliacaoStatus {
+enum analiseavaliacao_status {
   PENDENTE
   FINALIZADA
 }
 
-enum InscricaoStatus {
+enum inscricao_status {
   PENDENTE
   CONFIRMADA
   CANCELADA
 }
 
-enum SubmissaoStatus {
+enum submissao_status {
   PENDENTE
   APROVADA
   DESCLASSIFICADA
 }
 
-enum InscricaoStatusPagamento {
+enum inscricao_statusPagamento {
   PENDENTE
   PAGO
   ISENTO
 }
 
-enum TipoPessoa {
+enum organizacao_tipoPessoa {
   PF
   PJ
 }
 
-enum StatusConcurso {
+enum concurso_status {
   RASCUNHO
   PUBLICADO
   PAUSADO

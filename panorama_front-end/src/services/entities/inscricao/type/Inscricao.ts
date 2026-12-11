@@ -1,6 +1,25 @@
+
+export interface ParticipanteInscricao {
+    nome: string;
+    cpf: string;
+    tel: string;
+    pseudonimo: string;
+    email: string;
+}
+
 export interface SubmissaoInscricao {
     id: string;
-    categoria?: { id: number | string; nome?: string };
+    status?: string;
+    categoria?: {
+        id: number | string;
+        nome?: string;
+    };
+    obra?: {
+        id: string;
+        titulo?: string | null;
+        tema?: string | null;
+        texto?: string | null;
+    };
 }
 
 export interface InscricaoResponse {
@@ -9,12 +28,21 @@ export interface InscricaoResponse {
     status: string;
     statusPagamento?: string;
     telefoneContato?: string | null;
+    participante?: ParticipanteInscricao;
     submissao?: SubmissaoInscricao[];
 }
 
-export interface SubmissaoPayload {
+export interface ObraInscricaoPayload {
+    titulo: string;
     texto: string;
     categoriaId: number;
-    titulo?: string;
     tema?: string;
+}
+
+export interface InscricaoPayload {
+    nome: string;
+    cpf: string;
+    telefoneContato: string;
+    pseudonimo: string;
+    obras: ObraInscricaoPayload[];
 }

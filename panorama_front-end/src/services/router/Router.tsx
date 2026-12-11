@@ -41,6 +41,7 @@ import PerfilPortal from "../../views/Portal/Perfil";
 import InscricaoConcurso from "../../views/Concursos/inscricao";
 import TriagemObras from "../../views/Portal/Concursos/Triagem";
 import VisaoGeral from "../../views/Portal/VisaoGeral";
+import VisaoGeralAutor from "../../views/Portal/VisaoGeralAutor";
 
 export const routes: RouteObject[] = [
     {
@@ -104,6 +105,7 @@ export const routes: RouteObject[] = [
                 children: [
                     { index: true, element: <Navigate to="visao-geral" replace /> },
                     { path: "visao-geral", element: <VisaoGeral /> },
+                    { path: "visao-geral-autor", element: <VisaoGeralAutor /> },
                     { path: "concursos/publicar", element: <PublicarConcurso /> },
                     { path: "concursos/listagem/editar/:id", element: <PublicarConcurso /> },
                     { path: "concursos/listagem/editar", element: <Navigate to="/portal/concursos/listagem" replace /> },

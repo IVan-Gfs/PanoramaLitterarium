@@ -5,9 +5,9 @@ import requestWithUser from "src/auth/config/requestWithUser.interface";
 import { MensagemSistema } from "src/commons/mensagem/mensagem.sistema";
 import { Result } from "src/commons/mensagem/mensagem";
 import { InscricaoServiceFindOne } from "../services/inscricao.service.findone";
-import { InscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 import { INSCRICAO } from "../constants/inscricao.constants";
 import { obterParticipanteId } from "../inscricao.rules";
+import { ParticipanteInscricaoResponseDTO } from "../dto/response/inscricao.response.dto";
 
 @Controller(ROTA.CONCURSO.BASE)
 export class InscricaoControllerFindOne {
@@ -19,7 +19,7 @@ export class InscricaoControllerFindOne {
     async findByConcurso(
         @Param('concursoId', ParseIntPipe) concursoId: number,
         @Req() res: requestWithUser
-    ): Promise<Result<InscricaoResponseDTO | null>> {
+    ): Promise<Result<ParticipanteInscricaoResponseDTO | null>> {
 
         const participanteId = obterParticipanteId(res.user);
 

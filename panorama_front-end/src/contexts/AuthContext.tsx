@@ -4,9 +4,10 @@ import { logoutUsuario } from "../services/entities/usuario/api/usuario.api";
 import type { Perfil } from "../services/entities/usuario/type/Usuario";
 const AUTH_USER_KEY = "auth_user";
 
+
 interface UserData {
     email: string;
-    perfil: Perfil
+    perfil: Perfil;
     role: UserRole; 
 }
 
@@ -64,6 +65,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
 export const useAuth = () => {
     const context = useContext(AuthContext);
+    console.log("perfil do usuário:", context?.user); 
     if (!context) {
         throw new Error("useAuth deve ser usado dentro de um AuthProvider");
     }
